@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollow Lantern v14</title>
-<meta name="claude:search" content="Hollow Lantern v14: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<title>Hollow Lantern v15</title>
+<meta name="claude:search" content="Hollow Lantern v15: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -154,7 +154,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
   <h1>Hollow Lantern</h1>
   <p>The moor is full of what the fire lost. Gather it and feed the fire until it is hot enough to burn the wicker effigy, and the thing inside it.</p>
   <p>When the Keeper rings the bell, the lanterns go out one by one. Stay out for greed, or get inside the house and bar the door.</p>
-  <div class="keys"><b>MOUSE</b><span>Look (click to capture)</span><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run, once the fire allows it</span><b>E</b><span>Keeper (in the house), doors, gates</span><b>ESC</b><span>Pause and settings</span><b>F</b><span>Full screen</span></div>
+  <div class="keys"><b>MOUSE</b><span>Look (click to capture)</span><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run, once the fire allows it</span><b>E</b><span>Keeper (in the house), doors, gates</span><b>ESC</b><span>Pause and settings</span><b>F</b><span>Full screen</span><b>SPACE</b><span>Jump</span><b>C / CTRL</b><span>Crouch (quieter)</span></div>
   <div class="go" id="go">CLICK TO WALK OUT</div>
 </div></div>
 
@@ -233,7 +233,7 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v14';
+const STORE='hollow-lantern-v15';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
@@ -338,12 +338,13 @@ const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=32;co
 const glowSprite=(hex,s,o=.6)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:hex,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(s,s,1);return sp};
 
 // ================= WORLD =================
+const W0={};
 function zoneAt(x,z){for(let i=1;i<ZONES.length;i++){const r=ZONES[i].rect;if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return i}return Math.hypot(x,z)<WALL_R?0:-1}
 const groundH=(x,z)=>{const r=Math.hypot(x,z);let h=(vn(x*.05)+vn(z*.05+40)-1)*1.1*Math.min(1,Math.max(0,(r-10)/12));if(zoneAt(x,z)===2)h+=0;if(r>100)h+=(r-100)*.25;return h};
 scene.fog=new THREE.FogExp2(0x161b1e,.034);scene.background=new THREE.Color(0x0b0c12);
 {
  const tex=new THREE.TextureLoader().load('sky.jpg');
- const sky=new THREE.Mesh(new THREE.SphereGeometry(500,40,20),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.rotation.set(-.12,1.07,0);sky.renderOrder=-1;scene.add(sky);
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(500,40,20),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.rotation.set(-.12,1.07,0);window.__sky=sky;W0.sky=sky;sky.renderOrder=-1;scene.add(sky);
  scene.add(new THREE.HemisphereLight(0x6a7c98,0x1a120c,1.05));
  const moon=new THREE.DirectionalLight(0xb8c4d8,.9);moon.position.set(-8,14,-20);scene.add(moon);
  const gg=new THREE.PlaneGeometry(320,320,150,150);gg.rotateX(-Math.PI/2);const gp=gg.attributes.position,gc=new Float32Array(gp.count*3);
@@ -616,7 +617,7 @@ function updThing(dt,t){
  let sp=0;
  if(!playerSafe){
   if(seen){sp=0;T.grinW=Math.min(1,(T.grinW||0)+dt*.5)}
-  else{sp=(3.1+(N.phase==='dark'?N.darkT*.05:0)+(T.mode==='summon'?.8:0))*(ab(5)?.8:1)}
+  else{sp=(3.1+(N.phase==='dark'?N.darkT*.05:0)+(T.mode==='summon'?.8:0))*(ab(5)?.8:1)*(P.crouch?.8:1)}
  }else{
   // waits at the edge of the light, circling
   if(d<14){T.x-=dx/d*dt*1.2;T.z-=dz/d*dt*1.2}else{const a=Math.atan2(T.x-P.x,T.z-P.z)+dt*.08;T.x=P.x+Math.sin(a)*d;T.z=P.z+Math.cos(a)*d}
@@ -764,7 +765,7 @@ $('start').onclick=()=>{started=true;$('start').style.display='none';ac();captur
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyE'&&!menuOpen)interact();if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
+addEventListener('keydown',e=>{keys[e.code]=1;if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen)interact();if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const tch={move:null,look:null,mx:0,mz:0,run:false};
@@ -789,19 +790,22 @@ let depT=0;
 function updPlayer(dt,t){
  let fx=0,fz=0;if(keys.KeyW||keys.ArrowUp)fz-=1;if(keys.KeyS||keys.ArrowDown)fz+=1;if(keys.KeyA||keys.ArrowLeft)fx-=1;if(keys.KeyD||keys.ArrowRight)fx+=1;
  if(TOUCH){fx+=tch.mx;fz+=tch.mz}
- const run=(keys.ShiftLeft||keys.ShiftRight||tch.run)&&ab(0);
+ P.crouch=!!(keys.KeyC||keys.ControlLeft||keys.AltLeft);P.ch=(P.ch||0)+((P.crouch?1:0)-(P.ch||0))*Math.min(1,dt*10);
+ if(keys.Space&&!P.air&&!P.crouch&&P.rooted<=0&&!caughtT){P.vy=5.2;P.air=true;thud(.03,300,.1)}
+ if(P.air){P.vy-=14*dt;P.jy=(P.jy||0)+P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;P.air=false;thud(.05,220,.15)}}
+ const run=(keys.ShiftLeft||keys.ShiftRight||tch.run)&&ab(0)&&!P.crouch;
  const len=Math.hypot(fx,fz);let moving=false;const zi=zoneAt(P.x,P.z);
  if(P.rooted>0)P.rooted-=dt;
  else if(len>.1&&!caughtT){fx/=Math.max(1,len);fz/=Math.max(1,len);
-  const sp=walkV()*(run?1.65:1)*(zi===3?ZONES[3].slow:1)*(P.heart?.85:1)*dt;
+  const sp=walkV()*(run?1.65:1)*(P.crouch?.55:1)*(zi===3?ZONES[3].slow:1)*(P.heart?.85:1)*dt;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);const dx=(fx*c+fz*s)*sp,dz=(-fx*s+fz*c)*sp;
   if(allowed(P.x+dx,P.z+dz)){P.x+=dx;P.z+=dz}else if(allowed(P.x+dx,P.z))P.x+=dx;else if(allowed(P.x,P.z+dz))P.z+=dz;
-  moving=true;P.bob+=dt*(run?11:8);P.stepT-=dt*(run?1.5:1);if(P.stepT<=0){P.stepT=.45;thud(.025,zi===3?900:inHouse()?600:260,.12)}}
+  moving=true;P.bob+=dt*(run?11:8);P.stepT-=dt*(run?1.5:1);if(P.stepT<=0){P.stepT=.45;if(!P.crouch&&!P.air)thud(.025,zi===3?900:inHouse()?600:260,.12)}}
  // root field: roots grab if you stand still
- if(zi===1&&N.phase!=='tally'){if(moving)P.still=0;else{P.still+=dt;if(P.still>2.2){P.still=0;P.rooted=1.4;thud(.1,150,.4);msg('Roots take your ankles.','Keep moving in the root field.',1800)}}}
+ if(zi===1&&N.phase!=='tally'){if(moving||P.air)P.still=0;else{P.still+=dt;if(P.still>2.2){P.still=0;P.rooted=1.4;thud(.1,150,.4);msg('Roots take your ankles.','Keep moving in the root field.',1800)}}}
  // bells
  if(zi===4)for(const b of W.bells){b.cool-=dt;if(b.cool<=0&&Math.hypot(b.x-P.x,b.z-P.z)<1.6){b.cool=6;b.ring=1;bell(260+hash(b.x)*120,.09);if(!T.on&&N.phase==='work'){T.mode='summon';T.summonT=14;spawnThing(28);msg('Something heard that.','',2200)}}}
- const y=groundH(P.x,P.z)+1.6+(moving?Math.sin(P.bob)*.05:0);
+ const y=groundH(P.x,P.z)+1.6-.6*(P.ch||0)+(P.jy||0)+(moving&&!P.air?Math.sin(P.bob)*.05:0);
  cam.position.set(P.x,y,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ');
  lantern.position.set(.36+Math.sin(P.bob*.5)*.015,-.3+Math.abs(Math.cos(P.bob*.5))*.015,-.7);lantern.rotation.z=Math.sin(t*1.7)*.05;
  const fl=.92+Math.sin(t*13)*.05+Math.sin(t*31)*.03,held=P.holding?1.6:1;plight.intensity=(18+7*lv('lamp'))*fl*held*(1+(P.flare||0)*2);P.flare=Math.max(0,(P.flare||0)-dt*2.5);plight.distance=lampR()*(P.holding?1.3:1);lflame.scale.setScalar(fl*held);lglow.scale.setScalar(.35*held);
@@ -1010,7 +1014,8 @@ function openCottage(cd){if(cd.night===S.night){thud(.05,400,.15);return}cd.nigh
  else{setTimeout(()=>miniScare(true),250);msg('','',10)}
  setTimeout(()=>{cd.open=false},6000)}
 function updCottages(dt){for(const cd of W.cdoors){const tg=cd.open?-1.5:0;cd.a+=(tg-cd.a)*Math.min(1,dt*5);cd.g.rotation.y=cd.r+cd.a}}
-function upd13(dt,t,live){updBasins(dt,t);updFly(dt,t);updBar(dt);updCottages(dt);if(W.candle)W.candle.intensity=4+Math.sin(t*11)*.4+Math.random()*.3}
+function updMoon(dt){if(!W0.sky)return;const f=N.phase==='work'?Math.min(1,N.t/workLen()):1,e=f*f*(3-2*f);const tx=-.38+.68*e,ty=1.2-.32*e;W0.sky.rotation.x+=(tx-W0.sky.rotation.x)*Math.min(1,dt*2);W0.sky.rotation.y+=(ty-W0.sky.rotation.y)*Math.min(1,dt*2)}
+function upd13(dt,t,live){updMoon(dt);updBasins(dt,t);updFly(dt,t);updBar(dt);updCottages(dt);if(W.candle)W.candle.intensity=4+Math.sin(t*11)*.4+Math.random()*.3}
 function updRate(dt){HR.t+=dt;if(HR.t>=10){const r=HR.acc/HR.t;HR.rate=HR.rate?HR.rate*.7+r*.3:r;S.hRate=HR.rate;HR.acc=0;HR.t=0}
  const hr=(HR.rate||S.hRate||0)*60;$('hRate').textContent=helpers.length?(hr>0?`${helpers.length} helpers feed about ${fmt(hr)} a minute`:`${helpers.length} helpers working`):''}
 function offline(){const el=Math.min(8*3600,(Date.now()-(S.lastT||Date.now()))/1000);if(el>60&&S.hRate>0&&helpers.length){const g=S.hRate*el*.5;feed(g,1);N.haul=0;setTimeout(()=>msg('While you were away','the helpers fed the fire '+fmt(g)+'.',5000),3500)}}
