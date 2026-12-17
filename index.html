@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollow Lantern v13</title>
-<meta name="claude:search" content="Hollow Lantern v13: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<title>Hollow Lantern v14</title>
+<meta name="claude:search" content="Hollow Lantern v14: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
  #vhs{position:fixed;left:26px;bottom:26px;z-index:5;pointer-events:none;font:700 18px/1.3 "Courier New",monospace;color:#f4f0e6;text-shadow:2px 0 #ff2a5a88,-2px 0 #2affea66;display:none;opacity:.8}
 #vhs span{display:block}
 #bcast{position:fixed;left:0;right:0;top:34%;z-index:7;pointer-events:none;text-align:center;font:700 22px "Courier New",monospace;letter-spacing:2px;color:#f4f0e6;background:#000d;padding:14px 10px;display:none;text-shadow:3px 0 #ff2a5a99,-3px 0 #2affea88}
-#goal{left:22px;top:138px;font:italic 15px "IM Fell English",serif;color:var(--dim);max-width:340px}
+#hRate{font:12px Inter,sans-serif;color:#c9b48a;margin:2px 0 4px}
+#goal{left:22px;top:158px;font:italic 15px "IM Fell English",serif;color:var(--dim);max-width:340px}
 #fullglow{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px #f2b35b;opacity:0;transition:opacity .4s}
 #win{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:#000d;text-align:center}
 #win .box{max-width:560px;padding:24px}#win h2{font:400 44px "IM Fell English",serif;margin:0 0 8px;color:#ffd690}#win p{font:italic 18px "IM Fell English",serif;color:var(--ink)}
@@ -124,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 <div class="hud" id="tl">
   <div id="bankN">0</div>
   <div id="bankS">REMNANTS</div>
-  <div id="fireBox"><div class="lbl"><span>The fire</span><b id="fireNext"></b></div><div class="bar" id="fireBar"><i></i></div></div>
+  <div id="fireBox"><div class="lbl"><span>The fire</span><b id="fireNext"></b></div><div id="hRate"></div><div class="bar" id="fireBar"><i></i></div></div>
 </div>
 <div class="hud" id="streak"><div id="streakN"></div><div class="bar"><i></i></div></div>
 <div class="hud" id="ftally"></div>
@@ -202,6 +203,8 @@ const UPG=[
  {k:'scoop',n:'Wider scoop',d:'Things come to you from farther away.',base:25,gr:2.2,max:8},
  {k:'lamp',n:'Brighter lantern',d:'Your light reaches much farther and glints in it shine brighter. In the dark it throws the thing back, wider and for longer.',base:40,gr:2.3,max:6},
  {k:'boots',n:'Quiet boots',d:'Walk faster.',base:30,gr:2.2,max:8},
+ {k:'basket',n:'Bigger baskets',d:'Every helper carries 1 more.',base:300,gr:2.4,max:6,tab:'help'},
+ {k:'feet',n:'Quick feet',d:'Every helper walks 15% faster.',base:250,gr:2.3,max:6,tab:'help'},
  {k:'wick',n:'Patient wick',d:'The lanterns take longer to go out.',base:120,gr:2.5,max:5}
 ];
 const CHARMS=[
@@ -230,13 +233,14 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v13';
+const STORE='hollow-lantern-v14';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(STORE)||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
 const fireLv=()=>{let i=0;while(i<FIRE.length&&S.life>=FIRE[i][0])i++;return i};
 const ab=i=>fireLv()>i;
@@ -326,7 +330,8 @@ function cone(r,h,x,y,z,hex,seg=5){const g=new THREE.ConeGeometry(r,h,seg);g.tra
 function ball(r,x,y,z,hex){const g=new THREE.IcosahedronGeometry(r,0);g.translate(x,y,z);return colorGeo(g.toNonIndexed(),hex)}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const merge=arr=>{const m=mergeGeometries(arr.map(g=>{if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(!['position','normal','color'].includes(k))g.deleteAttribute(k);return g}));m.computeVertexNormals();return m};
-function psx(m){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec2 sn=vec2(240.,135.);gl_Position.xy=floor(gl_Position.xy/gl_Position.w*sn+.5)/sn*gl_Position.w;')};return m}
+function psx(m,rim=true){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec2 sn=vec2(240.,135.);gl_Position.xy=floor(gl_Position.xy/gl_Position.w*sn+.5)/sn*gl_Position.w;');
+ if(rim&&s.fragmentShader.includes('#include <opaque_fragment>'))s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(vd,normal)),0.,1.),2.5);float lu=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=mix(outgoingLight*vec3(.82,.92,1.18),outgoingLight*vec3(1.12,1.,.86),smoothstep(.02,.25,lu));outgoingLight+=fr*vec3(.10,.13,.2)*(.4+diffuseColor.rgb);\n#include <opaque_fragment>')};return m}
 const flat=(o={})=>psx(new THREE.MeshLambertMaterial(Object.assign({vertexColors:true,flatShading:true},o)));
 const MAT=flat();
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
@@ -339,11 +344,13 @@ scene.fog=new THREE.FogExp2(0x161b1e,.034);scene.background=new THREE.Color(0x0b
 {
  const tex=new THREE.TextureLoader().load('sky.jpg');
  const sky=new THREE.Mesh(new THREE.SphereGeometry(500,40,20),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.rotation.set(-.12,1.07,0);sky.renderOrder=-1;scene.add(sky);
- scene.add(new THREE.HemisphereLight(0x6a7890,0x14110c,1.0));
+ scene.add(new THREE.HemisphereLight(0x6a7c98,0x1a120c,1.05));
  const moon=new THREE.DirectionalLight(0xb8c4d8,.9);moon.position.set(-8,14,-20);scene.add(moon);
  const gg=new THREE.PlaneGeometry(320,320,150,150);gg.rotateX(-Math.PI/2);const gp=gg.attributes.position,gc=new Float32Array(gp.count*3);
  for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,groundH(x,z));let c=[.10,.12,.08];
   const zi=zoneAt(x,z);if(zi===1)c=[.15,.10,.06];if(zi===2)c=[.11,.12,.11];if(zi===3)c=[.05,.09,.10];if(zi===4)c=[.13,.09,.09];
+  if(zi===0){const n1=vn(x*.09+7),n2=vn(z*.08-13);if(n1>.62)c=[.13,.08,.12];else if(n2>.64)c=[.16,.10,.05];else if(n1<.3)c=[.07,.13,.07];
+   const r=Math.hypot(x,z),ang=Math.atan2(z,x),pa=Math.abs(Math.sin(ang*2));if(r>8&&pa<.06+.02*vn(r*.3))c=[.15,.12,.09];if(r<9)c=[.12,.10,.08]}
   const k=.75+hash(i)*.5;gc[i*3]=c[0]*k;gc[i*3+1]=c[1]*k;gc[i*3+2]=c[2]*k}
  gg.setAttribute('color',new THREE.BufferAttribute(gc,3));gg.computeVertexNormals();scene.add(new THREE.Mesh(gg,MAT));
 }
@@ -438,9 +445,15 @@ const W={};
   const nb=new THREE.Mesh(new THREE.ConeGeometry(.32,.55,8,1,true),new THREE.MeshLambertMaterial({color:0x5a4a2a,side:THREE.DoubleSide}));nb.position.set(.75,2.65,0);
   const g=new THREE.Group();g.position.set(5.6,0,-7.4);g.add(scene.children[scene.children.length-1]);g.add(nb);scene.add(g);W.nbell=nb;W.nbellPos=V(5.6,0,-7.4);addCol(5.45,5.75,-7.55,-7.25)}
  // keeper by the fire
- const kp=[cone(.6,2.4,0,0,0,0x0e0c10,6),ball(.32,0,2.5,0,0x0e0c10),stick(V(.5,0,0),V(.6,2.9,0),.04,0x3a2c1c),box(.22,.3,.22,.78,2.55,0,0x3a2c1c)];
+ const kp=[cone(.7,1.5,0,0,0,0x1a1418,7),cone(.5,1.4,0,.9,0,0x241c20,7),cone(.42,.7,0,1.85,0,0x2c2228,7),// layered robe and mantle
+  ball(.3,0,2.35,.02,0x2c2228),cone(.3,.5,0,2.45,-.05,0x2c2228,6),// hood
+  ball(.17,0,2.3,.17,0x9a9284),box(.05,.03,.02,-.06,2.33,.33,0x080606),box(.05,.03,.02,.06,2.33,.33,0x080606),box(.02,.09,.02,0,2.22,.33,0x3a3030),// pale mask
+  stick(V(-.35,1.7,.1),V(-.45,1.1,.25),.07,0x241c20),ball(.07,-.45,1.05,.27,0xbcb2a0),// arm and hand
+  stick(V(.35,1.7,.1),V(.55,1.5,.2),.07,0x241c20),ball(.07,.58,1.48,.2,0xbcb2a0),
+  stick(V(.62,0,.2),V(.62,3.1,.2),.045,0x3a2c1c,5),stick(V(.62,3,.2),V(.9,3.05,.2),.03,0x3a2c1c),box(.2,.28,.2,.95,2.75,.2,0x2a2018),// staff and lantern
+  ...[0,1,2,3,4].map(i=>stick(V(Math.cos(i*1.25)*.62,0,Math.sin(i*1.25)*.62),V(Math.cos(i*1.25)*.66,.5,Math.sin(i*1.25)*.66),.05,0x120e10,3))];// ragged hem
  const kpos=V(-3.1,0,-11.4);const keeper=new THREE.Mesh(merge(kp),MAT);keeper.position.copy(kpos);scene.add(keeper);W.keeper=kpos;W.kmesh=keeper;addCol(kpos.x-.5,kpos.x+.5,kpos.z-.5,kpos.z+.5);
- const kl=glowSprite(0xffa040,1.4,.8);kl.position.set(kpos.x+.6,2.55,kpos.z);scene.add(kl);
+ const kl=glowSprite(0xffa040,1.4,.8);kl.position.set(kpos.x+.95,2.75,kpos.z+.2);scene.add(kl);
  // effigy
  const eff=new THREE.Group();eff.position.set(-18,groundH(-18,-24),-24);eff.rotation.y=.5;scene.add(eff);W.eff=eff;
  const P={hip:V(0,6,0),neck:V(0,11.5,0),lsh:V(-2.2,11,0),rsh:V(2.2,11,0),lh:V(-4.5,7.5,0),rh:V(4.5,7.5,0),lk:V(-1,3,0),rk:V(1,3,0),lf:V(-1.4,0,0),rf:V(1.4,0,0)};
@@ -538,27 +551,31 @@ const glowMat=new THREE.PointsMaterial({map:GLOW,color:0xffc860,size:1.1,transpa
 const glowPts=new THREE.Points(glowG,glowMat);glowPts.frustumCulled=false;scene.add(glowPts);
 function randIn(zi){for(let k=0;k<30;k++){let x,z;if(zi===0){const a=Math.random()*Math.PI*2,r=6+Math.sqrt(Math.random())*32;x=Math.cos(a)*r;z=Math.sin(a)*r}else{const [x0,x1,z0,z1]=ZONES[zi].rect;x=x0+2+Math.random()*(x1-x0-4);z=z0+2+Math.random()*(z1-z0-4)}if(!hitCol(x,z,.6)&&!(x>-5.5&&x<5.5&&z>-17&&z<-8)&&Math.hypot(x,z)>7.5)return[x,z]}return[10,10]}
 function spawnItem(zi){const [x,z]=randIn(zi),Z=ZONES[zi],bone=Math.random()<Z.bone*(ch('crown')?2:1);items.push({x,z,y:groundH(x,z)+.35,zi,kind:bone?'bone':'glint',v:bone?1:Z.v*(.8+Math.random()*.4),st:0,ph:Math.random()*7,res:null})}
-function refill(dt){if(N.phase!=='work')return;for(let zi=0;zi<ZONES.length;zi++){if(!zoneOpen(zi))continue;const n=items.reduce((a,it)=>a+(it.zi===zi&&it.st<2),0),Z=ZONES[zi];if(n<Z.count&&Math.random()<dt*(n<Z.count*.5?.6:.25))spawnItem(zi)}}
+function refill(dt){if(N.phase!=='work'&&!safeInside())return;for(let zi=0;zi<ZONES.length;zi++){if(!zoneOpen(zi))continue;const n=items.reduce((a,it)=>a+(it.zi===zi&&it.st<2),0),Z=ZONES[zi];if(n<Z.count&&Math.random()<dt*(n<Z.count*.5?.6:.25))spawnItem(zi)}}
 function initItems(){for(let zi=0;zi<ZONES.length;zi++)if(zoneOpen(zi))for(let k=0;k<ZONES[zi].count;k++)spawnItem(zi)}
 
 // ================= HELPERS =================
 const helpers=[];
-const HG={straw:merge([cone(.22,.55,0,0,0,0xc2a564,5),ball(.16,0,.7,0,0xd8bd78),stick(V(-.3,.45,0),V(.3,.45,0),.03,0xc2a564)]),
+const HG={straw:merge([cone(.24,.6,0,0,0,0xc2a564,7),box(.36,.05,.3,0,.32,0,0x7a5a30),box(.3,.05,.26,0,.5,0,0x7a5a30),// straw body with twine bands
+  ...[-1,1].map(sd=>stick(V(sd*.08,.12,0),V(sd*.13,-.02,.02),.04,0xb09454,3)),
+  ball(.19,0,.78,0,0x9a8460),box(.07,.015,.02,-.07,.82,.17,0x1a1008),box(.015,.07,.02,-.07,.82,.17,0x1a1008),box(.07,.015,.02,.07,.82,.17,0x1a1008),box(.015,.07,.02,.07,.82,.17,0x1a1008),// sack head, stitched x eyes
+  box(.1,.015,.02,0,.7,.18,0x3a1a10),cone(.2,.22,0,.92,0,0x4a3020,6),// stitched mouth, little cap
+  stick(V(-.12,.45,0),V(-.36,.3,.06),.035,0xc2a564,3),stick(V(.12,.45,0),V(.36,.3,.06),.035,0xc2a564,3),...[0,1,2].map(i=>stick(V(-.36,.3,.06),V(-.42,.24+i*.03,.08+i*.02),.012,0xd8bd78,3))]),
  crow:merge([stick(V(0,0,0),V(0,1.3,0),.05,0x6a5a3a),stick(V(-.5,.95,0),V(.5,.95,0),.04,0x6a5a3a),ball(.2,0,1.45,0,0xb8a070),cone(.3,.4,0,1.55,0,0x18140e,5),cone(.25,.55,0,.4,0,0x3a3020,5)]),
  wman:merge([box(.8,1.2,.5,0,1.1,0,0x8a7044),ball(.32,0,2,0,0x8a7044),stick(V(-.25,.5,0),V(-.3,0,0),.08,0x8a7044),stick(V(.25,.5,0),V(.3,0,0),.08,0x8a7044)])};
 const HI={};for(const h of HELP){HI[h.k]=new THREE.InstancedMesh(HG[h.k],MAT,40);HI[h.k].count=0;HI[h.k].frustumCulled=false;scene.add(HI[h.k])}
 const sackI=new THREE.InstancedMesh(merge([ball(.2,0,0,0,0x6a5232),ball(.06,0,.2,0,0xffd070)]),MAT,120);sackI.count=0;sackI.frustumCulled=false;scene.add(sackI);
 function syncHelpers(){for(const h of HELP){const want=Math.min(S.helpers[h.k],40);let have=helpers.filter(x=>x.k===h.k).length;while(have<want){helpers.push({k:h.k,h,x:(Math.random()-.5)*4,z:4+Math.random()*2,carry:0,n:0,tgt:null,ph:Math.random()*6,mode:'seek'});have++}}}
 function updHelpers(dt,t){
- const cnt={straw:0,crow:0,wman:0};let sk=0;const work=N.phase==='work';
+ const cnt={straw:0,crow:0,wman:0};let sk=0;const work=N.phase!=='tally'&&!caughtT;
  for(const w of helpers){const h=w.h;let tx,tz;
   if(!work){tx=(hash(w.ph)-.5)*6;tz=3+hash(w.ph*3)*2;if(w.tgt&&w.tgt.res===w)w.tgt.res=null;w.tgt=null}
   else if(w.mode==='seek'){if(!w.tgt||w.tgt.st!==0||w.tgt.res!==w){if(w.tgt&&w.tgt.res===w)w.tgt.res=null;w.tgt=null;let best=1e9;for(const it of items){if(it.st!==0||it.res||it.zi!==h.zone||it.kind!=='glint')continue;const d=(it.x-w.x)**2+(it.z-w.z)**2;if(d<best){best=d;w.tgt=it}}if(w.tgt)w.tgt.res=w}
-   if(w.tgt){tx=w.tgt.x;tz=w.tgt.z;if(Math.hypot(tx-w.x,tz-w.z)<.6){w.tgt.st=2;w.carry+=w.tgt.v;w.n++;w.tgt=null;if(w.n>=h.carry)w.mode='home'}}
+   if(w.tgt){tx=w.tgt.x;tz=w.tgt.z;if(Math.hypot(tx-w.x,tz-w.z)<.6){w.tgt.st=2;w.carry+=w.tgt.v;w.n++;w.tgt=null;if(w.n>=h.carry+lv('basket'))w.mode='home'}}
    else{tx=w.x+Math.sin(t+w.ph);tz=w.z+Math.cos(t+w.ph)}}
-  else{tx=0;tz=2.6;if(Math.hypot(w.x,w.z)<3.2){feed(w.carry,1);spark(0,1.5,0,4,1.5);w.carry=0;w.n=0;w.mode='seek'}}
+  else{tx=0;tz=2.6;if(Math.hypot(w.x,w.z)<3.2){const fv=feed(w.carry,1);HR.acc+=fv;if(w.carry)flyToFire(w.x,w.z);w.carry=0;w.n=0;w.mode='seek'}}
   const zx=zoneAt(w.x,w.z),tzi=zoneAt(tx,tz);if(zx!==tzi&&(zx>0||tzi>0)){const gi=zx>0?zx:tzi,[gx,gz]=ZONES[gi].gate;const gxw=gx*WALL_R,gzw=gz*WALL_R;if(Math.hypot(w.x-gxw,w.z-gzw)>1.2){tx=gxw;tz=gzw}}
-  const dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz)||1,sp=h.speed*(ch('flute')?1.3:1)*dt*(zx===3?.7:1);
+  const dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz)||1,sp=h.speed*(ch('flute')?1.3:1)*(1+.15*lv('feet'))*dt*(zx===3?.7:1);
   const nx=w.x+dx/d*Math.min(d,sp),nz=w.z+dz/d*Math.min(d,sp);if(!hitCol(nx,nz,.2)){w.x=nx;w.z=nz}else{w.x+=-dz/d*sp;w.z+=dx/d*sp}
   const ang=Math.atan2(dx,dz),bob=d>.1?Math.abs(Math.sin(t*7+w.ph))*.08:0,y=groundH(w.x,w.z);
   tmpQ.setFromAxisAngle(UP,ang);tmpV.set(w.x,y+bob,w.z);tmpM.compose(tmpV,tmpQ,tmpS);HI[w.k].setMatrixAt(cnt[w.k]++,tmpM);
@@ -575,6 +592,8 @@ const thing=new THREE.Group();
  b.push(stick(V(-.15,4.5,.1),V(-.7,3.2,.25),.05,k,4),stick(V(-.7,3.2,.25),V(-.6,1.4,.4),.04,k,4),stick(V(.15,4.5,.1),V(.7,3.2,.25),.05,k,4),stick(V(.7,3.2,.25),V(.6,1.4,.4),.04,k,4));// arms to the knees
  for(const s of [-1,1])for(let f=0;f<4;f++)b.push(stick(V(s*.6,1.4,.4),V(s*(.55+f*.04),.9-f*.05,.45+f*.04),.012,k,3));// long fingers
  const head=new THREE.SphereGeometry(.32,7,5);head.scale(.8,1.5,.9);head.translate(0,5.05,.15);b.push(colorGeo(head.toNonIndexed(),k));
+ for(let i=0;i<5;i++){const y=3.35+i*.22;b.push(stick(V(-.2,y,.05),V(0,y+.06,.28),.018,0x1c1618,3),stick(V(.2,y,.05),V(0,y+.06,.28),.018,0x1c1618,3))}
+ for(const s of [-1,1])b.push(ball(.08,s*.7,3.2,.25,0x141012),ball(.07,s*.6,1.4,.4,0x141012),ball(.09,s*.25,2.8,0,0x141012));
  thing.add(new THREE.Mesh(merge(b),new THREE.MeshBasicMaterial({vertexColors:true,fog:false})));
  const gm=new THREE.MeshBasicMaterial({color:0xf0e6d0,fog:false});
  const grin=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,3,14,Math.PI*.9),gm);grin.rotation.z=Math.PI*1.05;grin.position.set(0,4.98,.44);thing.add(grin);thing.userData.grin=grin;
@@ -641,7 +660,7 @@ function updNight(dt,t){
    if(N.outI>=N.order.length&&N.outT<=0){N.phase='dark';N.darkT=0;bell(98,.14);msg('The fire burns down to embers.','Only the house is safe now.',4000);setTimeout(()=>broadcast('IF YOU CAN SEE IT, KEEP LOOKING AT IT.'),1500)}}
   if(N.phase==='dark')N.darkT+=dt;
   if(!safeInside()&&!inHouse()){N.greed+=dt*(N.phase==='dark'?.06:.025)*(ch('dice')?1.5:1);N.bestGreed=Math.max(N.bestGreed,N.greed)}
-  if(safeInside()&&!caughtT)endNight();
+  if(safeInside()&&!N.toldSafe){N.toldSafe=1;msg('You are safe in here.','Your helpers keep working. Sleep in the bed when you want the night to end.',4200)}
   if(inHouse()&&W.doorOpen&&!N.warnDoor){N.warnDoor=1;msg('The door is open.','It can come in. Bar it.',2600)}
  }
 }
@@ -665,7 +684,7 @@ function endNight(caughtLine){N.phase='tally';releaseMouse();if(P.heart){P.heart
  $('tT').textContent='Night '+S.night+(caughtLine?': it caught you':' is over');$('tP').textContent='"'+KEEP[S.kl%KEEP.length]+'"';
  $('tL').innerHTML=[caughtLine||'You barred the door in time.',`Fed to the fire tonight: ${fmt(N.haul)}`,`Best greed: x${N.bestGreed.toFixed(2)}`,`Best streak: ${P.bestChain||0}`,`Helpers working: ${helpers.length}`].map(x=>`<li>${x}</li>`).join('');
  $('tally').style.display='flex';bell(196,.08);save()}
-$('tGo').onclick=()=>{$('tally').style.display='none';S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;N.warnDoor=0;moveEffigy();
+$('tGo').onclick=()=>{$('tally').style.display='none';S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;N.warnDoor=0;N.toldSafe=0;moveEffigy();
  posts.forEach((p,i)=>setTimeout(()=>{p.lit=true;p.f.visible=true;p.pool.visible=true;tone(600+i*15,.2,'sine',.02)},i*70));
  for(let k=0;k<25;k++)for(let zi=0;zi<ZONES.length;zi++)if(zoneOpen(zi))spawnItem(zi);
  msg('Night '+S.night,'The lanterns are lit. Open the door and go out.',3000);capture()};
@@ -699,7 +718,7 @@ function renderShop(){
  const card=(attrs,dis,title,top,desc,price,state)=>`<button class="item ${state||''}" ${attrs} ${dis?'disabled':''}><div class="ih"><b>${title}</b>${top||''}</div><small>${desc}</small><span class="c">${price}</span></button>`;
  const pips=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
  const TB={tools:'',help:'',charm:'',keys:''};
- for(const u of UPG){const c=uCost(u),mx=lv(u.k)>=u.max,can=!mx&&S.bank>=c;TB.tools+=card(`data-u="${u.k}"`,!can,u.n,pips(lv(u.k),u.max),u.d,mx?'DONE':fmt(c),mx?'done':can?'can':'cant')}
+ for(const u of UPG){const c=uCost(u),mx=lv(u.k)>=u.max,can=!mx&&S.bank>=c;TB[u.tab||'tools']+=card(`data-u="${u.k}"`,!can,u.n,pips(lv(u.k),u.max),u.d,mx?'DONE':fmt(c),mx?'done':can?'can':'cant')}
  for(const x of HELP){if(!ab(x.need)){TB.help+=card('',true,'Something sleeping','',`Feed the fire to ${fmt(FIRE[x.need][0])} to wake it.`,'LOCKED','lock');continue}const c=hCost(x),can=S.bank>=c&&S.bones>=x.bones;TB.help+=card(`data-h="${x.k}"`,!can,x.n,`<span class="lv">${S.helpers[x.k]} WORKING</span>`,`${x.d} Carries ${x.carry} at a time.`,fmt(c)+(x.bones?` + ${x.bones} BONES`:''),can?'can':'cant')}
  for(const c of CHARMS){const own=ch(c.k),can=!own&&S.bones>=c.b;TB.charm+=card(`data-c="${c.k}"`,!can,c.n,'',c.d,own?'WEARING':c.b+' BONES',own?'done':can?'can':'cant')}
  ZONES.forEach((Z,i)=>{if(!Z.key)return;if(S.keys[i]){TB.keys+=card('',true,Z.n,'<span class="lv">OPEN</span>',Z.rule,'OPEN','done');return}const prev=i===1||S.keys[i-1],can=prev&&S.bank>=Z.key.c&&S.bones>=Z.key.b;TB.keys+=card(`data-k="${i}"`,!can,'Key: '+Z.n,'',prev?`Glints there are worth about ${Z.v} each. ${Z.rule}`:'Open the gate before it first.',fmt(Z.key.c)+(Z.key.b?` + ${Z.key.b} BONES`:''),can?'can':prev?'cant':'lock')});
@@ -760,6 +779,7 @@ function interact(){if(shopOpen){closeShop();return}if(N.phase==='tally')return;
  if(near==='keeper')openShop();
  else if(near==='door'){setDoor(!W.doorOpen);if(!W.doorOpen&&inHouse()&&N.phase==='work')msg('The door is barred.','The night is still young. Open it again when you are ready.',2400)}
  else if(near==='heart')takeHeart();
+ else if(near==='bed'){if(N.phase!=='work'&&safeInside()){$('black').style.opacity=1;setTimeout(()=>{$('black').style.opacity=0;endNight('You slept with the door barred.')},900)}}
  else if(near&&near.cd)openCottage(near.cd);
  else if(near==='nbell'){if(N.phase==='work'){W.nbellSwing=1;lightsOut()}}
  else if(near&&near.gate!=null){const Z=ZONES[near.gate];msg('Locked.',`The Keeper sells the key to ${Z.n}.`,2400);thud(.08,500,.15)}}
@@ -804,6 +824,7 @@ function updPlayer(dt,t){
  if(Math.hypot(P.x-W.keeper.x,P.z-W.keeper.z)<2.2)near='keeper';
  else if(effNear())near='heart';
  else if(Math.hypot(P.x-W.nbellPos.x,P.z-W.nbellPos.z)<2.2)near='nbell';
+ else if(inHouse()&&Math.hypot(P.x+2.9,P.z+15)<1.9)near='bed';
  else if(Math.abs(P.x)<2.2&&Math.abs(P.z-H.z1)<2)near='door';
  else{for(let i=1;i<ZONES.length;i++){if(zoneOpen(i))continue;const G=gates[i];if(Math.hypot(P.x-G.x,P.z-G.z)<3.4){near={gate:i};break}}
   if(!near)for(const cd of W.cdoors)if(Math.hypot(P.x-cd.x,P.z-cd.z)<1.7){near={cd};break}}
@@ -812,6 +833,7 @@ function updPlayer(dt,t){
  else if(near==='door'){pr.textContent=E+(W.doorOpen?(inHouse()?': BAR THE DOOR':': CLOSE THE DOOR'):': OPEN THE DOOR');pr.style.display='block'}
  else if(near==='nbell'){pr.textContent=N.phase==='work'?E+': RING THE BELL (END THE WORK HOURS)':'THE BELL HAS RUNG';pr.style.display='block'}
  else if(near&&near.cd){pr.textContent=near.cd.night===S.night?'NOTHING MORE IN THERE TONIGHT':E+': OPEN THE DOOR';pr.style.display='block'}
+ else if(near==='bed'){pr.textContent=N.phase==='work'?'THE BELL HAS NOT RUNG YET':safeInside()?E+': SLEEP (END THE NIGHT)':'BAR THE DOOR BEFORE YOU SLEEP';pr.style.display='block'}
  else if(near==='heart'){pr.textContent=E+": TAKE THE EFFIGY'S HEART";pr.style.display='block'}
  else if(near){pr.textContent=ZONES[near.gate].n.toUpperCase()+': LOCKED';pr.style.display='block'}else pr.style.display='none';
 }
@@ -920,7 +942,7 @@ function upd10(dt,t,live){
  const night=N.phase==='out'||N.phase==='dark',td=T.on?Math.hypot(T.x-P.x,T.z-P.z):99;
  holdRing.visible=night&&P.oil>0&&td<holdR()+8;holdRing.position.set(P.x,y+.01,P.z);holdRing.scale.setScalar(holdR());holdRing.material.opacity=.15+(P.holding?.35:0)+(P.flare||0)*.5;
  heldHeart.visible=!!P.heart;if(P.heart)heldHeart.scale.setScalar(.45+Math.sin(t*4)*.06);
- if(live)updSpooks(dt,t);musicTick();upd12(dt,t,live);upd13(dt,t,live)}
+ if(live)updSpooks(dt,t);musicTick();upd12(dt,t,live);upd13(dt,t,live);if(live)updRate(dt)}
 
 // ================= v12: EFFIGY, FIRE, ANALOG HORROR =================
 const EFF_SPOTS=[[-18,-24],[21,-18],[-15,18],[13,20],[-27,4]];
@@ -970,7 +992,7 @@ function updBasins(dt,t){const fl=fireLv();basins.forEach((b,i)=>{const lo=i?FIR
  b.gl.material.opacity=fl>i?.55+Math.sin(t*2+i)*.1:fl===i?.15+b.f*.35+Math.sin(t*6)*.08:0})}
 const FLY=[];const flyGeo=new THREE.OctahedronGeometry(.12,0),flyMat=new THREE.MeshBasicMaterial({color:0xffd27a});
 for(let i=0;i<24;i++){const m=new THREE.Mesh(flyGeo,flyMat);m.visible=false;scene.add(m);FLY.push({m,t:0,on:false,sx:0,sy:0,sz:0})}
-let flyI=0;function flyToFire(){const f=FLY[flyI++%FLY.length];f.on=true;f.t=0;f.sx=P.x+(Math.random()-.5)*.6;f.sz=P.z+(Math.random()-.5)*.6;f.sy=groundH(P.x,P.z)+1.1;f.m.visible=true}
+let flyI=0;function flyToFire(px=P.x,pz=P.z){const f=FLY[flyI++%FLY.length];f.on=true;f.t=0;f.sx=px+(Math.random()-.5)*.6;f.sz=pz+(Math.random()-.5)*.6;f.sy=groundH(px,pz)+1.1;f.m.visible=true}
 const shockR=ringMesh(0xffa040);shockR.visible=false;let shockT=1;function shock(){shockT=0;shockR.visible=true}
 function updFly(dt,t){for(const f of FLY){if(!f.on)continue;f.t+=dt/.4;const k=Math.min(1,f.t),ex=0,ey=1.2+W.fs*.6,ez=0;f.m.position.set(f.sx+(ex-f.sx)*k,f.sy+(ey-f.sy)*k+Math.sin(k*Math.PI)*1.6,f.sz+(ez-f.sz)*k);f.m.rotation.y+=dt*12;
  if(k>=1){f.on=false;f.m.visible=false;spark(0,ey,0,5,2.2);W.fireKick=Math.max(W.fireKick||0,1.2)}}
@@ -989,6 +1011,9 @@ function openCottage(cd){if(cd.night===S.night){thud(.05,400,.15);return}cd.nigh
  setTimeout(()=>{cd.open=false},6000)}
 function updCottages(dt){for(const cd of W.cdoors){const tg=cd.open?-1.5:0;cd.a+=(tg-cd.a)*Math.min(1,dt*5);cd.g.rotation.y=cd.r+cd.a}}
 function upd13(dt,t,live){updBasins(dt,t);updFly(dt,t);updBar(dt);updCottages(dt);if(W.candle)W.candle.intensity=4+Math.sin(t*11)*.4+Math.random()*.3}
+function updRate(dt){HR.t+=dt;if(HR.t>=10){const r=HR.acc/HR.t;HR.rate=HR.rate?HR.rate*.7+r*.3:r;S.hRate=HR.rate;HR.acc=0;HR.t=0}
+ const hr=(HR.rate||S.hRate||0)*60;$('hRate').textContent=helpers.length?(hr>0?`${helpers.length} helpers feed about ${fmt(hr)} a minute`:`${helpers.length} helpers working`):''}
+function offline(){const el=Math.min(8*3600,(Date.now()-(S.lastT||Date.now()))/1000);if(el>60&&S.hRate>0&&helpers.length){const g=S.hRate*el*.5;feed(g,1);N.haul=0;setTimeout(()=>msg('While you were away','the helpers fed the fire '+fmt(g)+'.',5000),3500)}}
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
@@ -1005,7 +1030,7 @@ function frame(now){
  saveT-=dt;if(saveT<=0){saveT=5;save()}
  requestAnimationFrame(frame);
 }
-initItems();syncWorld();sackUI();syncSet();moveEffigy();
+initItems();syncWorld();sackUI();syncSet();moveEffigy();offline();
 requestAnimationFrame(frame);
 window.__hl={tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu};
 }
