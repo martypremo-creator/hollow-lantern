@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollow Lantern v15</title>
-<meta name="claude:search" content="Hollow Lantern v15: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<title>Hollow Lantern v16</title>
+<meta name="claude:search" content="Hollow Lantern v16: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -174,6 +174,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
     <label>Music<input type="range" id="sMus" min="0" max="1" step="0.05"><span class="v" id="vMus"></span></label>
     <label>Invert mouse Y<input type="checkbox" id="sInv" style="justify-self:start;width:22px;height:22px;accent-color:var(--amber)"><span></span></label>
     <div class="keys" style="justify-content:start;margin:4px 0"><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run</span><b>E</b><span>Keeper, doors, gates</span><b>ESC</b><span>This menu</span></div>
+    <div class="row"><span style="color:var(--dim);font:700 12px Silkscreen,monospace">DISPLAY</span><button id="mFull">FULL SCREEN</button><button id="mWin">WINDOWED</button></div>
+    <div class="row"><button id="mNight">RING THE BELL</button><span id="mNightS" style="color:var(--dim);font-size:13px"></span></div>
     <div class="row"><button class="main" id="resume">RESUME</button><button id="wipe">START OVER</button></div>
   </div>
 </div></div>
@@ -233,7 +235,7 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v15';
+const STORE='hollow-lantern-v16';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
@@ -344,7 +346,7 @@ const groundH=(x,z)=>{const r=Math.hypot(x,z);let h=(vn(x*.05)+vn(z*.05+40)-1)*1
 scene.fog=new THREE.FogExp2(0x161b1e,.034);scene.background=new THREE.Color(0x0b0c12);
 {
  const tex=new THREE.TextureLoader().load('sky.jpg');
- const sky=new THREE.Mesh(new THREE.SphereGeometry(500,40,20),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.rotation.set(-.12,1.07,0);window.__sky=sky;W0.sky=sky;sky.renderOrder=-1;scene.add(sky);
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(500,40,20),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.rotation.set(-.12,1.07,0);W0.sky=sky;sky.renderOrder=-1;scene.add(sky);
  scene.add(new THREE.HemisphereLight(0x6a7c98,0x1a120c,1.05));
  const moon=new THREE.DirectionalLight(0xb8c4d8,.9);moon.position.set(-8,14,-20);scene.add(moon);
  const gg=new THREE.PlaneGeometry(320,320,150,150);gg.rotateX(-Math.PI/2);const gp=gg.attributes.position,gc=new Float32Array(gp.count*3);
@@ -741,13 +743,15 @@ $('shopGrid').onclick=e=>{const b=e.target.closest('.item');if(!b||b.disabled)re
 // ================= MENU / SETTINGS =================
 function openMenu(){menuOpen=true;releaseMouse();$('menu').style.display='flex';syncSet()}
 function closeMenu(){menuOpen=false;$('menu').style.display='none';capture()}
-function syncSet(){const s=S.set;$('sSens').value=s.sens;$('vSens').textContent=s.sens.toFixed(2);$('sFov').value=s.fov;$('vFov').textContent=s.fov;$('sVol').value=s.vol;$('vVol').textContent=Math.round(s.vol*100)+'%';$('sInv').checked=s.inv;$('sMus').value=s.mus;$('vMus').textContent=Math.round(s.mus*100)+'%';$('mute').textContent=s.mute?'MUTE':'SND'}
+function syncSet(){const s=S.set;{const b=$('mNight'),sp=$('mNightS');if(N.phase==='work'){b.textContent='RING THE BELL';b.disabled=false;sp.textContent='Ends the work hours. The lanterns start going out.'}else if(N.phase==='tally'){b.disabled=true;sp.textContent=''}else if(safeInside()){b.textContent='SLEEP';b.disabled=false;sp.textContent='You are barred in. Sleep to end the night.'}else{b.textContent='SLEEP';b.disabled=true;sp.textContent='Get inside the house and bar the door first.'}}$('mFull').disabled=!!document.fullscreenElement;$('mWin').disabled=!document.fullscreenElement;$('sSens').value=s.sens;$('vSens').textContent=s.sens.toFixed(2);$('sFov').value=s.fov;$('vFov').textContent=s.fov;$('sVol').value=s.vol;$('vVol').textContent=Math.round(s.vol*100)+'%';$('sInv').checked=s.inv;$('sMus').value=s.mus;$('vMus').textContent=Math.round(s.mus*100)+'%';$('mute').textContent=s.mute?'MUTE':'SND'}
 $('sSens').oninput=e=>{S.set.sens=+e.target.value;syncSet();save()};
 $('sFov').oninput=e=>{S.set.fov=+e.target.value;resize();syncSet();save()};
 $('sVol').oninput=e=>{S.set.vol=+e.target.value;if(master)master.gain.value=vol();syncSet();save()};
 $('sMus').oninput=e=>{S.set.mus=+e.target.value;syncSet();save()};
 $('sInv').onchange=e=>{S.set.inv=e.target.checked;save()};
 $('resume').onclick=closeMenu;
+$('mFull').onclick=()=>{if(!document.fullscreenElement)toggleFS();setTimeout(syncSet,300)};$('mWin').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();setTimeout(syncSet,300)};
+$('mNight').onclick=()=>{if(N.phase==='work'){closeMenu();W.nbellSwing=1;lightsOut()}else if(safeInside()){closeMenu();sleepNow()}};
 let wipeArm=false;$('wipe').onclick=()=>{if(!wipeArm){wipeArm=true;$('wipe').textContent='CLICK AGAIN TO ERASE EVERYTHING';return}try{localStorage.removeItem(STORE)}catch(e){}location.reload()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.dataset.close==='shop'?closeShop():closeMenu());
 $('gear').onclick=e=>{e.stopPropagation();menuOpen?closeMenu():openMenu()};
@@ -780,7 +784,7 @@ function interact(){if(shopOpen){closeShop();return}if(N.phase==='tally')return;
  if(near==='keeper')openShop();
  else if(near==='door'){setDoor(!W.doorOpen);if(!W.doorOpen&&inHouse()&&N.phase==='work')msg('The door is barred.','The night is still young. Open it again when you are ready.',2400)}
  else if(near==='heart')takeHeart();
- else if(near==='bed'){if(N.phase!=='work'&&safeInside()){$('black').style.opacity=1;setTimeout(()=>{$('black').style.opacity=0;endNight('You slept with the door barred.')},900)}}
+ else if(near==='bed'){if(N.phase!=='work'&&safeInside())sleepNow()}
  else if(near&&near.cd)openCottage(near.cd);
  else if(near==='nbell'){if(N.phase==='work'){W.nbellSwing=1;lightsOut()}}
  else if(near&&near.gate!=null){const Z=ZONES[near.gate];msg('Locked.',`The Keeper sells the key to ${Z.n}.`,2400);thud(.08,500,.15)}}
@@ -881,6 +885,7 @@ function hud(){
  else if(N.phase==='dark'){$('clockBar').firstElementChild.style.width='0%';$('clockS').textContent='Only the house is safe. It is getting faster.'}
  if(P.chain>=2){$('streak').style.display='block';$('streakN').textContent=`STREAK ${P.chain}  x${streakMul().toFixed(2)}`;$('streak').querySelector('i').style.width=Math.max(0,P.ct/2.6*100)+'%'}else $('streak').style.display='none';
  $('goal').textContent=S.won?'The effigy is ash. The moor is yours now.':P.heart?'Carry the heart to the great fire. It is coming.':ab(10)?"The effigy is open. Take its heart and give it to the fire.":`Goal: burn the wicker effigy. ${Math.min(fl,10)} of 10 bindings burned. Feed the fire to cut the rest.`;
+ if(safeInside()&&N.phase!=='work'&&N.phase!=='tally'&&near!=='bed'){const pr=$('prompt');if(pr.style.display==='none'){pr.textContent='SAFE. SLEEP IN THE BED (OR ESC) TO END THE NIGHT';pr.style.display='block'}}
  $('greed').style.display=night&&!safeInside()?'block':'none';$('greedN').textContent='GREED x'+N.greed.toFixed(2);
  $('oil').style.display=night?'block':'none';$('oil').querySelector('i').style.width=(P.oil/oilMax()*100)+'%';$('oilT').textContent=P.holding?'HOLDING':P.oil.toFixed(1)+'s';
 }
@@ -1014,7 +1019,15 @@ function openCottage(cd){if(cd.night===S.night){thud(.05,400,.15);return}cd.nigh
  else{setTimeout(()=>miniScare(true),250);msg('','',10)}
  setTimeout(()=>{cd.open=false},6000)}
 function updCottages(dt){for(const cd of W.cdoors){const tg=cd.open?-1.5:0;cd.a+=(tg-cd.a)*Math.min(1,dt*5);cd.g.rotation.y=cd.r+cd.a}}
-function updMoon(dt){if(!W0.sky)return;const f=N.phase==='work'?Math.min(1,N.t/workLen()):1,e=f*f*(3-2*f);const tx=-.38+.68*e,ty=1.2-.32*e;W0.sky.rotation.x+=(tx-W0.sky.rotation.x)*Math.min(1,dt*2);W0.sky.rotation.y+=(ty-W0.sky.rotation.y)*Math.min(1,dt*2)}
+const MOON=(()=>{const u=1139/2048,v=335/1024,ph=u*Math.PI*2,th=v*Math.PI;const d=new THREE.Vector3(-Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th)).applyEuler(new THREE.Euler(-.12,1.07,0)).normalize();
+ const az=Math.atan2(d.x,d.z),el=Math.asin(d.y);const tex=new THREE.TextureLoader().load('moon.png');
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,fog:false,depthWrite:false,transparent:true}));sp.scale.set(100,100,1);sp.renderOrder=-.5;scene.add(sp);
+ const gl=glowSprite(0xc8d0e0,300,.22);gl.material.fog=false;gl.renderOrder=-.6;scene.add(gl);return{az,el,sp,gl,f:0}})();
+function sleepNow(){$('black').style.opacity=1;setTimeout(()=>{$('black').style.opacity=0;endNight('You slept with the door barred.')},900)}
+function updMoon(dt){const tf=N.phase==='work'?Math.min(1,N.t/workLen()):1;MOON.f+=(tf-MOON.f)*Math.min(1,dt*1.5);const e=MOON.f*MOON.f*(3-2*MOON.f);
+ const az=MOON.az+.45-.75*e,el=.03+(MOON.el+.12-.03)*e,R=440;const v=tmpV.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(R);
+ MOON.sp.position.copy(cam.position).add(v);MOON.gl.position.copy(MOON.sp.position);
+ const red=N.phase==='dark'?1:0;MOON.sp.material.color.setRGB(1,1-.35*red,1-.45*red);MOON.gl.material.color.setRGB(.78+.2*red,.82-.3*red,.88-.4*red)}
 function upd13(dt,t,live){updMoon(dt);updBasins(dt,t);updFly(dt,t);updBar(dt);updCottages(dt);if(W.candle)W.candle.intensity=4+Math.sin(t*11)*.4+Math.random()*.3}
 function updRate(dt){HR.t+=dt;if(HR.t>=10){const r=HR.acc/HR.t;HR.rate=HR.rate?HR.rate*.7+r*.3:r;S.hRate=HR.rate;HR.acc=0;HR.t=0}
  const hr=(HR.rate||S.hRate||0)*60;$('hRate').textContent=helpers.length?(hr>0?`${helpers.length} helpers feed about ${fmt(hr)} a minute`:`${helpers.length} helpers working`):''}
