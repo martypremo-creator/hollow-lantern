@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hollow Lantern v18</title>
-<meta name="claude:search" content="Hollow Lantern v21: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<meta name="claude:search" content="Hollow Lantern v22: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +70,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #sack i.in{background:#5a4020;border-color:#a07a40}
 #sack i.new{transform:scale(1.6)}
 #sackT{font:700 12px Silkscreen,monospace;color:var(--dim);margin-top:6px}
+#sackG{display:flex;align-items:center;gap:12px}#sackG svg{filter:drop-shadow(0 0 4px #000)}#sackN{font:700 26px Silkscreen,monospace;color:var(--ink);text-shadow:0 0 6px #000}#sackN small{font-size:14px;color:var(--dim)}
+#sackG.full svg{animation:sfull .5s infinite alternate}#sackG.full #sackN{color:#ff9a5a}#sackT.full{color:#ff9a5a;animation:sblink .6s infinite alternate}
+@keyframes sfull{from{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 4px #f2b35b)}to{transform:scale(1.08) rotate(3deg);filter:drop-shadow(0 0 14px #ffb050)}}@keyframes sblink{from{opacity:.55}to{opacity:1}}
+#sackG.pop svg{transform:scale(1.12)}
 #prompt{left:50%;top:58%;transform:translateX(-50%);font:700 14px Silkscreen,monospace;color:var(--amber);display:none;background:#000a;padding:6px 12px;border:1px solid #5a4630}
 #cross{left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#ece4cfaa}
 #msg{left:50%;top:28%;transform:translateX(-50%);width:min(680px,90vw);text-align:center;font:400 30px/1.25 "IM Fell English",serif;opacity:0;transition:opacity .6s}
@@ -161,7 +165,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 <div class="hud" id="cross"></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="oil"><div class="lbl"><span>Lantern holding the dark</span><b id="oilT"></b></div><div class="bar"><i></i></div></div>
-<div class="hud" id="bc"><div id="hearts"></div><div id="sack"></div><div id="sackT"></div></div><div id="hdir">&#9650;</div>
+<div class="hud" id="bc"><div id="hearts"></div><div id="sackG"><svg viewBox="0 0 80 90" width="74" height="84"><defs><clipPath id="sclip"><path d="M30 22 Q40 27 50 22 L49 28 Q72 38 72 62 Q72 86 40 86 Q8 86 8 62 Q8 38 31 28 Z"/></clipPath></defs><g clip-path="url(#sclip)"><rect x="0" y="0" width="80" height="90" fill="#1a130c"/><rect id="sInc" x="0" y="86" width="80" height="0" fill="#6a4a20"/><rect id="sFill" x="0" y="86" width="80" height="0" fill="#f2b35b"/></g><path d="M30 22 Q40 27 50 22 L49 28 Q72 38 72 62 Q72 86 40 86 Q8 86 8 62 Q8 38 31 28 Z" fill="none" stroke="#a07a40" stroke-width="2.5"/><path d="M27 12 Q40 24 53 12 L50 22 Q40 27 30 22 Z" fill="#3a2a1a" stroke="#a07a40" stroke-width="2"/><path d="M33 23 Q40 30 47 23" fill="none" stroke="#c8a060" stroke-width="2.5"/></svg><div id="sackN"></div></div><div id="sack" style="display:none"></div><div id="sackT"></div></div><div id="hdir">&#9650;</div>
 <div class="hud" id="msg"></div><div class="hud" id="sub"></div>
 
 <div id="touch">
@@ -222,7 +226,7 @@ const ZONES=[
  {n:'The Bell Yard',v:180,count:90,bone:.18,rect:[-26,26,42,150],gate:[0,1],key:{c:60000,b:25},rule:'Touch a bell and something hears it, even before the bell rings.'}
 ];
 const UPG=[
- {k:'sack',n:'Deeper satchel',d:'Carry 4 more.',base:15,gr:2,max:12},
+ {k:'sack',n:'Deeper satchel',d:'Carry 4 more.',base:12,gr:1.6,max:16},
  {k:'scoop',n:'Wider scoop',d:'Things come to you from farther away.',base:25,gr:2.2,max:8},
  {k:'lamp',n:'Brighter lantern',d:'Your light reaches much farther and glints in it shine brighter. In the dark it throws the thing back, wider and for longer.',base:40,gr:2.3,max:6},
  {k:'boots',n:'Quiet boots',d:'Walk faster.',base:30,gr:2.2,max:8},
@@ -258,18 +262,18 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v21';
+const STORE='hollow-lantern-v22';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
 const fireLv=()=>{let i=0;while(i<FIRE.length&&S.life>=FIRE[i][0])i++;return i};
 const ab=i=>fireLv()>i;
-const sackCap=()=>10+4*lv('sack')+(cu('ring')?2:0);
+const sackCap=()=>12+4*lv('sack')+(cu('ring')?2:0);
 const scoopR=()=>1.4+.45*lv('scoop')+(ab(3)?.7:0)+(cu('thimble')?.4:0);
 const lampR=()=>9+3.5*lv('lamp');
 const holdR=()=>3.5+1.5*lv('lamp');
@@ -692,7 +696,7 @@ function updThing(dt,t){
  let sp=0;
  if(!playerSafe){
   if(seen){sp=0;T.grinW=Math.min(1,(T.grinW||0)+dt*.5)}
-  else{sp=(3.1+(N.phase==='dark'?N.darkT*.05:0)+(T.mode==='summon'?.8:0))*(ab(5)?.8:1)*(P.crouch?.8:1)}
+  else{sp=(3.1+(N.phase==='dark'?N.darkT*.05:0)+(T.mode==='summon'?.8:0))*(ab(5)?.8:1)*(P.crouch?.8:1)*(1+.08*Object.keys(S.keys).length)}
  }else{
   // waits at the edge of the light, circling
   if(d<14){T.x-=dx/d*dt*1.2;T.z-=dz/d*dt*1.2}else{const a=Math.atan2(T.x-P.x,T.z-P.z)+dt*.08;T.x=P.x+Math.sin(a)*d;T.z=P.z+Math.cos(a)*d}
@@ -857,7 +861,7 @@ $('start').onclick=()=>{started=true;$('start').style.display='none';ac();captur
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
-addEventListener('keydown',e=>{keys[e.code]=1;if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen)interact();if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Escape'){if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen)interact();if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const tch={move:null,look:null,mx:0,mz:0,run:false};
@@ -974,7 +978,8 @@ function updWorld(dt,t){
  W.kmesh.visible=true;W.kmesh.rotation.y=Math.atan2(P.x-W.keeper.x,P.z-W.keeper.z);
 }
 let sackFlash=0;
-function sackUI(fresh){const cap=sackCap(),inc=items.reduce((a,it)=>a+(it.st===1&&it.res===P),0);let h='';for(let i=0;i<cap;i++){const s=P.sack[i];h+=`<i class="${s?(s.b?'b':'f'):i<P.sack.length+inc?'in':''}${fresh&&i===P.sack.length-1?' new':''}"></i>`}$('sack').innerHTML=h;$('sackT').textContent=`SATCHEL ${P.sack.length}/${cap}`+(P.sack.length>=cap?' · FULL: FEED THE FIRE':'');
+function sackUI(fresh){const cap=sackCap(),inc=items.reduce((a,it)=>a+(it.st===1&&it.res===P),0),n=P.sack.length,full=n>=cap;const f=Math.min(1,n/cap),fi=Math.min(1,(n+inc)/cap);const H=66,top=20;$('sFill').setAttribute('y',86-H*f);$('sFill').setAttribute('height',H*f+1);$('sInc').setAttribute('y',86-H*fi);$('sInc').setAttribute('height',H*fi+1);$('sackN').innerHTML=n+'<small> / '+cap+'</small>';$('sackG').classList.toggle('full',full);$('sackT').classList.toggle('full',full);if(fresh){$('sackG').classList.add('pop');clearTimeout(sackUI.t);sackUI.t=setTimeout(()=>$('sackG').classList.remove('pop'),120)}
+ $('sackT').textContent=P.sack.length>=cap?'FULL · FEED THE FIRE':'SATCHEL';
  if(fresh)setTimeout(()=>{const e=$('sack').querySelector('.new');if(e)e.classList.remove('new')},150)}
 function hud(){
  $('bankN').textContent=fmt(shownBank);$('bankS').textContent='REMNANTS · '+S.bones+' BONES';
@@ -999,7 +1004,7 @@ let winOpen=false;
 // held scoop (left) and satchel (lower left)
 const scoopG=new THREE.Group();cam.add(scoopG);scoopG.position.set(-.3,-.36,-.78);scoopG.scale.setScalar(.8);
 scoopG.add(new THREE.Mesh(merge([box(.16,.02,.2,0,0,-.08,0x6a6460),box(.16,.06,.02,0,.03,-.18,0x6a6460),box(.02,.06,.2,-.08,.03,-.08,0x6a6460),box(.02,.06,.2,.08,.03,-.08,0x6a6460),stick(V(0,0,.02),V(0,-.02,.22),.018,0x3a2a1a,4)]),new THREE.MeshBasicMaterial({vertexColors:true})));
-const bagG=new THREE.Group();cam.add(bagG);bagG.position.set(-.66,-.5,-.9);
+const bagG=new THREE.Group();bagG.visible=false;cam.add(bagG);bagG.position.set(-.66,-.5,-.9);
 const bagM=new THREE.Mesh(merge([ball(.09,0,0,0,0x5a4226),box(.045,.04,.045,0,.09,0,0x3a2a1a)]),new THREE.MeshBasicMaterial({vertexColors:true}));bagG.add(bagM);
 const bagGlow=glowSprite(0xffb050,.5,0);bagG.add(bagGlow);
 const heldHeart=glowSprite(0xff4020,.45,.9);cam.add(heldHeart);heldHeart.position.set(.05,-.28,-.7);heldHeart.visible=false;
@@ -1315,8 +1320,8 @@ const STK=[];function fireStake(h){const m=new THREE.Mesh(merge([stick(V(0,0,-.5
 // ================= v20: ARMS, ROOTS THAT REACH, FIELD RELICS =================
 // arms: a sleeve and a hand on the scoop, another on the lantern ring, a strap on the satchel
 {const sk=0x8a6e5c,sl=0x2a2420;
- scoopG.add(new THREE.Mesh(merge([box(.06,.05,.07,0,-.01,.21,sk),box(.065,.014,.05,0,.022,.2,0x7a604f),...[0,1,2].map(k=>box(.012,.02,.06,-.022+k*.022,-.035,.2,0x7a604f)),stick(V(0,-.01,.25),V(-.05,-.14,.45),.035,sl,6),stick(V(-.05,-.14,.45),V(-.1,-.32,.62),.045,sl,6),box(.07,.03,.03,0,-.01,.245,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
- lantern.add(new THREE.Mesh(merge([box(.09,.07,.08,0,.27,0,sk),box(.095,.02,.06,0,.31,.0,0x7a604f),stick(V(0,.27,.02),V(.08,.1,.22),.04,sl,6),stick(V(.08,.1,.22),V(.2,-.2,.5),.05,sl,6),box(.1,.04,.04,.01,.24,.03,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
+ scoopG.add(new THREE.Mesh(merge([box(.06,.05,.07,0,-.01,.21,sk),box(.065,.014,.05,0,.022,.2,0x7a604f),...[0,1,2].map(k=>box(.012,.02,.06,-.022+k*.022,-.035,.2,0x7a604f)),stick(V(0,-.01,.25),V(-.06,-.36,.62),.04,sl,6),box(.07,.03,.03,0,-.01,.245,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
+ lantern.add(new THREE.Mesh(merge([box(.09,.07,.08,0,.27,0,sk),box(.095,.02,.06,0,.31,.0,0x7a604f),stick(V(0,.27,.02),V(.12,-.4,.5),.045,sl,6),box(.1,.04,.04,.01,.24,.03,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
  bagG.add(new THREE.Mesh(merge([stick(V(.02,.1,0),V(.18,.55,.05),.012,0x3a2a1a,3),stick(V(-.03,.1,0),V(-.12,.6,.05),.012,0x3a2a1a,3)]),new THREE.MeshBasicMaterial({vertexColors:true})))}
 // roots that reach for you
 function rootScream(){thud(.18,120,.6);tone(70,.9,'sawtooth',.05,.01,.5);whisper();W.shake=Math.max(W.shake||0,.25)}
@@ -1400,7 +1405,7 @@ function frame(now){
 }
 initItems();syncWorld();sackUI();syncSet();moveEffigy();offline();
 requestAnimationFrame(frame);
-window.__hl={tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove};
+window.__hl={tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI};
 }
 </script>
 </body>
