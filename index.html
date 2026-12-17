@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollow Lantern v11</title>
-<meta name="claude:search" content="Hollow Lantern v11: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<title>Hollow Lantern v12</title>
+<meta name="claude:search" content="Hollow Lantern v12: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #ftally .l{display:flex;justify-content:space-between;line-height:1.8}#ftally .m b{color:#9fd0ff}#ftally .r b{color:#ff9a7a}
 #ftally .t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-size:18px;color:#ffd690}#ftally.fin .t b{animation:pop2 .4s}
 @keyframes pop2{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+ #vhs{position:fixed;left:26px;bottom:26px;z-index:5;pointer-events:none;font:700 18px/1.3 "Courier New",monospace;color:#f4f0e6;text-shadow:2px 0 #ff2a5a88,-2px 0 #2affea66;display:none;opacity:.8}
+#vhs span{display:block}
+#bcast{position:fixed;left:0;right:0;top:34%;z-index:7;pointer-events:none;text-align:center;font:700 22px "Courier New",monospace;letter-spacing:2px;color:#f4f0e6;background:#000d;padding:14px 10px;display:none;text-shadow:3px 0 #ff2a5a99,-3px 0 #2affea88}
 #goal{left:22px;top:138px;font:italic 15px "IM Fell English",serif;color:var(--dim);max-width:340px}
 #fullglow{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px #f2b35b;opacity:0;transition:opacity .4s}
 #win{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:#000d;text-align:center}
@@ -82,6 +85,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 .item b{font-weight:600}.item small{color:var(--dim);font-size:12px;flex:1}
 .item .c{font:700 13px Silkscreen,monospace;color:var(--amber)}
 .item .lv{font:700 10px Silkscreen,monospace;color:var(--dim)}
+.tabs{display:flex;gap:6px;padding:14px 18px 0;flex-wrap:wrap}
+.tabs button{background:#120f15;border:1px solid #2c2620;padding:9px 14px;font:700 12px Silkscreen,monospace;color:var(--dim);position:relative}
+.tabs button.on{border-color:var(--amber);color:var(--amber);background:#1c150c}
+.tabs em{font-style:normal;margin-left:8px;background:var(--amber);color:#1a0f04;padding:0 6px}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pips{display:flex;gap:2px}.pips i{width:7px;height:7px;border:1px solid #5a4a35}.pips i.on{background:var(--amber);border-color:#ffd690}
+.item.can{border-color:#7a5a30;background:#1a140c}.item.can .c{color:#ffd690}
+.item.cant .c{color:#b06a5a}.item.done{opacity:.55}.item.done .c{color:#8fbf7f}.item.lock{opacity:.35}
+.item:disabled{opacity:1}.item.done:disabled{opacity:.55}.item.lock:disabled{opacity:.35}
 .sec{grid-column:1/-1;font:400 20px "IM Fell English",serif;margin-top:6px;color:var(--dim)}
 .set{padding:16px 22px;display:grid;gap:14px}
 .set label{display:grid;grid-template-columns:180px 1fr 60px;align-items:center;gap:12px;font-size:14px}
@@ -115,6 +127,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 <div class="hud" id="streak"><div id="streakN"></div><div class="bar"><i></i></div></div>
 <div class="hud" id="ftally"></div>
 <div class="hud" id="goal"></div>
+<div id="vhs"><span id="vhsA">&#9654; PLAY</span><span id="vhsB"></span></div>
+<div id="bcast"></div>
 <div id="fullglow"></div>
 <div id="win"><div class="box"><h2>The effigy burns</h2><p id="winP"></p><ul id="winL"></ul><button id="winGo">KEEP WALKING THE MOOR</button></div></div>
 <div class="hud" id="greed"><div id="greedN">GREED x1.00</div><div id="greedS">Everything you feed the fire in the dark is multiplied.</div></div>
@@ -144,6 +158,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 <div class="panel" id="shop"><div class="box">
   <header><h2>The Keeper</h2><span class="cash">REMNANTS <b class="cashN">0</b> · BONES <b class="boneN">0</b></span><button class="close" data-close="shop">CLOSE</button></header>
   <div class="kq" id="kq"></div>
+  <div class="tabs" id="shopTabs"></div>
   <div class="grid" id="shopGrid"></div>
 </div></div>
 
@@ -195,7 +210,7 @@ const CHARMS=[
  {k:'crown',n:'Barrow crown',d:'Bones turn up twice as often.',b:30}
 ];
 const HELP=[
- {k:'straw',n:'Straw child',d:'Gathers on the moor and feeds the fire.',base:50,gr:1.35,bones:0,carry:2,zone:0,speed:1.9,need:1},
+ {k:'straw',n:'Straw child',d:'Gathers on the moor and feeds the fire.',base:40,gr:1.22,bones:0,carry:3,zone:0,speed:1.9,need:1},
  {k:'crow',n:'Scarecrow',d:'Works the root field. Carries more.',base:700,gr:1.4,bones:2,carry:4,zone:1,speed:2.1,need:4},
  {k:'wman',n:'Wicker man',d:'Hollow chest. Works the barrow.',base:9000,gr:1.45,bones:5,carry:6,zone:2,speed:2.3,need:6}
 ];
@@ -213,7 +228,7 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v11';
+const STORE='hollow-lantern-v12';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
@@ -339,7 +354,7 @@ const addCol=(x0,x1,z0,z1,tag)=>{const c={x0,x1,z0,z1,tag,on:true};COL.push(c);r
  for(let i=0;i<260;i++){const a=i/260*Math.PI*2,x=Math.cos(a)*WALL_R,z=Math.sin(a)*WALL_R;
   if(Math.min(Math.abs(x),Math.abs(z))<GAP+.3&&Math.max(Math.abs(x),Math.abs(z))>WALL_R-1)continue;
   parts.push(box(1.2,.7+hash(i)*.5,.7,x,.3,z,0x4a463e,-a+Math.PI/2+hash(i)*.2))}
- ZONES.forEach((Z,i)=>{if(!Z.rect)return;const [x0,x1,z0,z1]=Z.rect;const edge=(ax,az,bx,bz)=>{const n=Math.ceil(Math.hypot(bx-ax,bz-az)/1.4);for(let k=0;k<=n;k++){const t=k/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(Math.hypot(x,z)<WALL_R+1)continue;parts.push(box(1.6,1.6+hash(k+i*50)*.9,1.3,x,.7,z,0x1a2016,hash(k)))}};
+ ZONES.forEach((Z,i)=>{if(!Z.rect)return;const [x0,x1,z0,z1]=Z.rect;const edge=(ax,az,bx,bz)=>{const n=Math.ceil(Math.hypot(bx-ax,bz-az)/1.4);for(let k=0;k<=n;k++){const t=k/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(Math.hypot(x,z)<WALL_R+1)continue;const [gx,gz]=Z.gate;if(gx?(Math.abs(z)<GAP+.8&&x*gx>0):(Math.abs(x)<GAP+.8&&z*gz>0))continue;parts.push(box(1.6,1.6+hash(k+i*50)*.9,1.3,x,.7,z,0x1a2016,hash(k)))}};
   edge(x0,z0,x1,z0);edge(x0,z1,x1,z1);edge(x0,z0,x0,z1);edge(x1,z0,x1,z1)});
  scene.add(new THREE.Mesh(merge(parts),MAT));
 }
@@ -582,7 +597,7 @@ function updThing(dt,t){
   if(T.stuckT>4&&d>10){const r=Math.min(d*.6,16);for(let k=0;k<12;k++){const a=P.yaw+(Math.random()-.5)*1.4,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(!hitCol(x,z,.5)&&zoneAt(x,z)>=0){T.x=x;T.z=z;break}}T.lastD=r;T.stuckT=0;thud(.06,140,.3)}}
  // never inside a lit lantern circle, never inside the house
  for(const [lx,lz,r] of lightsAt(T.x,T.z)){const ddx=T.x-lx,ddz=T.z-lz,dd=Math.hypot(ddx,ddz)||1;if(dd<r+.3){T.x=lx+ddx/dd*(r+.3);T.z=lz+ddz/dd*(r+.3)}}
- const H=W.house;if(T.x>H.x0-.8&&T.x<H.x1+.8&&T.z>H.z0-.8&&T.z<H.z1+.8){T.z=H.z1+1}
+ const H=W.house;if(!W.doorOpen&&T.x>H.x0-.8&&T.x<H.x1+.8&&T.z>H.z0-.8&&T.z<H.z1+.8){T.z=H.z1+1}
  thing.position.set(T.x,groundH(T.x,T.z),T.z);thing.rotation.y=Math.atan2(dx,dz)+(seen?Math.sin(t*20)*.02:0);
  thing.children[0].rotation.z=Math.sin(t*.7)*.06;thing.userData.grin.scale.set(1+(T.grinW||0)*.6,1+(T.grinW||0)*.3,1);
  thing.visible=!(Math.random()<.04&&d>8);
@@ -598,7 +613,7 @@ function updThing(dt,t){
 const N={t:0,phase:'work',outI:0,outT:0,darkT:0,haul:0,caught:0,greed:1,bestGreed:1,order:[]};
 const workLen=()=>180;
 const outEvery=()=>2.4+.8*lv('wick');
-function lightsOut(){N.phase='out';N.order=posts.map((p,i)=>i).sort((a,b)=>Math.hypot(posts[b].x,posts[b].z)-Math.hypot(posts[a].x,posts[a].z));N.outI=0;N.outT=2;P.oil=oilMax();
+function lightsOut(){setTimeout(()=>broadcast('THE BELL HAS RUNG. REMAIN INDOORS.'),2500);N.phase='out';N.order=posts.map((p,i)=>i).sort((a,b)=>Math.hypot(posts[b].x,posts[b].z)-Math.hypot(posts[a].x,posts[a].z));N.outI=0;N.outT=2;P.oil=oilMax();
  bell(130,.14);setTimeout(()=>bell(130,.1),1800);msg('The Keeper rings the bell.','The lanterns are going out. Stay out for greed, or get inside the house and bar the door.',5000);
  setTimeout(()=>{if(N.phase!=='work'&&!T.on){T.mode='hunt';spawnThing(34)}},6000)}
 function updNight(dt,t){
@@ -607,10 +622,11 @@ function updNight(dt,t){
   if(S.night>=2&&!T.on&&Math.random()<dt/120){T.mode='watch';T.watchT=8;spawnThing(32)}}
  else{
   if(N.phase==='out'){N.outT-=dt;if(N.outT<=0&&N.outI<N.order.length){const p=posts[N.order[N.outI++]];p.lit=false;p.f.visible=false;p.pool.visible=false;thud(.06,200,.4);N.outT=outEvery()}
-   if(N.outI>=N.order.length&&N.outT<=0){N.phase='dark';N.darkT=0;bell(98,.14);msg('The fire burns down to embers.','Only the house is safe now.',4000)}}
+   if(N.outI>=N.order.length&&N.outT<=0){N.phase='dark';N.darkT=0;bell(98,.14);msg('The fire burns down to embers.','Only the house is safe now.',4000);setTimeout(()=>broadcast('IF YOU CAN SEE IT, KEEP LOOKING AT IT.'),1500)}}
   if(N.phase==='dark')N.darkT+=dt;
   if(!safeInside()&&!inHouse()){N.greed+=dt*(N.phase==='dark'?.06:.025)*(ch('dice')?1.5:1);N.bestGreed=Math.max(N.bestGreed,N.greed)}
   if(safeInside()&&!caughtT)endNight();
+  if(inHouse()&&W.doorOpen&&!N.warnDoor){N.warnDoor=1;msg('The door is open.','It can come in. Bar it.',2600)}
  }
 }
 let caughtT=0;
@@ -633,7 +649,7 @@ function endNight(caughtLine){N.phase='tally';releaseMouse();if(P.heart){P.heart
  $('tT').textContent='Night '+S.night+(caughtLine?': it caught you':' is over');$('tP').textContent='"'+KEEP[S.kl%KEEP.length]+'"';
  $('tL').innerHTML=[caughtLine||'You barred the door in time.',`Fed to the fire tonight: ${fmt(N.haul)}`,`Best greed: x${N.bestGreed.toFixed(2)}`,`Best streak: ${P.bestChain||0}`,`Helpers working: ${helpers.length}`].map(x=>`<li>${x}</li>`).join('');
  $('tally').style.display='flex';bell(196,.08);save()}
-$('tGo').onclick=()=>{$('tally').style.display='none';S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;
+$('tGo').onclick=()=>{$('tally').style.display='none';S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;N.warnDoor=0;moveEffigy();
  posts.forEach((p,i)=>setTimeout(()=>{p.lit=true;p.f.visible=true;p.pool.visible=true;tone(600+i*15,.2,'sine',.02)},i*70));
  for(let k=0;k<25;k++)for(let zi=0;zi<ZONES.length;zi++)if(zoneOpen(zi))spawnItem(zi);
  msg('Night '+S.night,'The lanterns are lit. Open the door and go out.',3000);capture()};
@@ -662,18 +678,22 @@ let msgT;function msg(a,b='',ms=2600){$('msg').textContent=a;$('sub').textConten
 let shopOpen=false,menuOpen=false;
 function openShop(){shopOpen=true;releaseMouse();renderShop();$('shop').style.display='flex';tone(330,.4,'sine',.05);$('kq').textContent='"'+KEEP[S.kl%KEEP.length]+'"'}
 function closeShop(){shopOpen=false;$('shop').style.display='none';capture()}
+let shopTab='tools';
 function renderShop(){
- let h='<div class="sec">Tools</div>';
- for(const u of UPG){const c=uCost(u),mx=lv(u.k)>=u.max;h+=`<button class="item" data-u="${u.k}" ${mx||S.bank<c?'disabled':''}><b>${u.n} <span class="lv">${lv(u.k)}/${u.max}</span></b><small>${u.d}</small><span class="c">${mx?'DONE':fmt(c)}</span></button>`}
- h+='<div class="sec">Helpers</div>';
- for(const x of HELP){if(!ab(x.need)){h+=`<button class="item" disabled><b>Something more</b><small>Feed the fire to ${fmt(FIRE[x.need][0])} first.</small><span class="c">LOCKED</span></button>`;continue}const c=hCost(x),bc=x.bones;h+=`<button class="item" data-h="${x.k}" ${S.bank<c||S.bones<bc?'disabled':''}><b>${x.n} <span class="lv">${S.helpers[x.k]} working</span></b><small>${x.d} Carries ${x.carry} at a time.</small><span class="c">${fmt(c)}${bc?' + '+bc+' BONES':''}</span></button>`}
- h+='<div class="sec">Bone charms</div>';
- for(const c of CHARMS){const own=ch(c.k);h+=`<button class="item" data-c="${c.k}" ${own||S.bones<c.b?'disabled':''}><b>${c.n}</b><small>${c.d}</small><span class="c">${own?'WORN':c.b+' BONES'}</span></button>`}
- h+='<div class="sec">Gate keys</div>';
- ZONES.forEach((Z,i)=>{if(!Z.key)return;if(S.keys[i]){h+=`<button class="item" disabled><b>${Z.n}</b><small>Open. ${Z.rule}</small><span class="c">OPEN</span></button>`;return}
-  const ok=S.bank>=Z.key.c&&S.bones>=Z.key.b,prev=i===1||S.keys[i-1];h+=`<button class="item" data-k="${i}" ${ok&&prev?'':'disabled'}><b>Key: ${Z.n}</b><small>${prev?`Worth about ${Z.v} each. ${Z.rule}`:'Open the gate before it first.'}</small><span class="c">${fmt(Z.key.c)}${Z.key.b?' + '+Z.key.b+' BONES':''}</span></button>`});
- $('shopGrid').innerHTML=h;document.querySelectorAll('.cashN').forEach(e=>e.textContent=fmt(S.bank));document.querySelectorAll('.boneN').forEach(e=>e.textContent=S.bones);
+ const card=(attrs,dis,title,top,desc,price,state)=>`<button class="item ${state||''}" ${attrs} ${dis?'disabled':''}><div class="ih"><b>${title}</b>${top||''}</div><small>${desc}</small><span class="c">${price}</span></button>`;
+ const pips=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+ const TB={tools:'',help:'',charm:'',keys:''};
+ for(const u of UPG){const c=uCost(u),mx=lv(u.k)>=u.max,can=!mx&&S.bank>=c;TB.tools+=card(`data-u="${u.k}"`,!can,u.n,pips(lv(u.k),u.max),u.d,mx?'DONE':fmt(c),mx?'done':can?'can':'cant')}
+ for(const x of HELP){if(!ab(x.need)){TB.help+=card('',true,'Something sleeping','',`Feed the fire to ${fmt(FIRE[x.need][0])} to wake it.`,'LOCKED','lock');continue}const c=hCost(x),can=S.bank>=c&&S.bones>=x.bones;TB.help+=card(`data-h="${x.k}"`,!can,x.n,`<span class="lv">${S.helpers[x.k]} WORKING</span>`,`${x.d} Carries ${x.carry} at a time.`,fmt(c)+(x.bones?` + ${x.bones} BONES`:''),can?'can':'cant')}
+ for(const c of CHARMS){const own=ch(c.k),can=!own&&S.bones>=c.b;TB.charm+=card(`data-c="${c.k}"`,!can,c.n,'',c.d,own?'WEARING':c.b+' BONES',own?'done':can?'can':'cant')}
+ ZONES.forEach((Z,i)=>{if(!Z.key)return;if(S.keys[i]){TB.keys+=card('',true,Z.n,'<span class="lv">OPEN</span>',Z.rule,'OPEN','done');return}const prev=i===1||S.keys[i-1],can=prev&&S.bank>=Z.key.c&&S.bones>=Z.key.b;TB.keys+=card(`data-k="${i}"`,!can,'Key: '+Z.n,'',prev?`Glints there are worth about ${Z.v} each. ${Z.rule}`:'Open the gate before it first.',fmt(Z.key.c)+(Z.key.b?` + ${Z.key.b} BONES`:''),can?'can':prev?'cant':'lock')});
+ const tabs=[['tools','Tools','Things you carry. Each one makes the walk shorter.'],['help','Helpers','They gather while you walk, and feed the fire for you.'],['charm','Bone charms','Paid in bones. Once you wear one, you keep it.'],['keys','Gate keys','The far fields hold richer glints, and stranger rules.']];
+ const cnt=k=>(TB[k].match(/item can"/g)||[]).length;
+ $('shopTabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${shopTab===k?'on':''}">${n}${cnt(k)?`<em>${cnt(k)}</em>`:''}</button>`).join('');
+ $('shopGrid').innerHTML=`<div class="sec">${tabs.find(x=>x[0]===shopTab)[2]}</div>`+TB[shopTab];
+ document.querySelectorAll('.cashN').forEach(e=>e.textContent=fmt(S.bank));document.querySelectorAll('.boneN').forEach(e=>e.textContent=S.bones);
 }
+$('shopTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;shopTab=b.dataset.tab;tone(520,.1,'sine',.03);renderShop()};
 $('shopGrid').onclick=e=>{const b=e.target.closest('.item');if(!b||b.disabled)return;
  if(b.dataset.bell){closeShop();lightsOut();return}
  if(b.dataset.u){const u=UPG.find(x=>x.k===b.dataset.u),c=uCost(u);if(S.bank<c)return;S.bank-=c;S.upg[u.k]=lv(u.k)+1}
@@ -879,8 +899,42 @@ function upd10(dt,t,live){
  const night=N.phase==='out'||N.phase==='dark',td=T.on?Math.hypot(T.x-P.x,T.z-P.z):99;
  holdRing.visible=night&&P.oil>0&&td<holdR()+8;holdRing.position.set(P.x,y+.01,P.z);holdRing.scale.setScalar(holdR());holdRing.material.opacity=.15+(P.holding?.35:0)+(P.flare||0)*.5;
  heldHeart.visible=!!P.heart;if(P.heart)heldHeart.scale.setScalar(.45+Math.sin(t*4)*.06);
- if(live)updSpooks(dt,t);musicTick()}
+ if(live)updSpooks(dt,t);musicTick();upd12(dt,t,live)}
 
+// ================= v12: EFFIGY, FIRE, ANALOG HORROR =================
+const EFF_SPOTS=[[-18,-24],[21,-18],[-15,18],[13,20],[-27,4]];
+function moveEffigy(){const [x,z]=EFF_SPOTS[(S.night-1)%EFF_SPOTS.length];W.eff.position.set(x,groundH(x,z),z);W.eff.rotation.y=Math.atan2(-x,-z)+Math.PI*.9;W.effTurned=0}
+const smokeN=70,smG=new THREE.BufferGeometry();smG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(smokeN*3),3));
+const smoke={life:new Float32Array(smokeN),v:new Float32Array(smokeN*3),i:0};
+const smokePts=new THREE.Points(smG,new THREE.PointsMaterial({map:GLOW,color:0x2a2622,size:2.4,transparent:true,opacity:.45,depthWrite:false}));smokePts.frustumCulled=false;scene.add(smokePts);
+const FX={flareT:2,crT:0,bcT:25,subT:8,tape:0,bcN:0};
+const BCAST=['REMAIN INDOORS UNTIL FURTHER NOTICE.','IF YOU CAN SEE IT, KEEP LOOKING AT IT.','DO NOT COUNT THE STRAW CHILDREN.','THERE IS NO ONE IN THE FIELD BEHIND YOU.','IT KNOWS WHICH HOUSE IS YOURS.','THIS IS NOT A TEST. THIS IS NOT A TEST.','THE BELL HAS RUNG. THE BELL HAS RUNG.','LOCK THE DOOR. DO NOT ANSWER IT.','WE ARE NO LONGER RECEIVING THE KEEPER.'];
+function broadcast(txt){const e=$('bcast');e.textContent=txt||BCAST[FX.bcN++%BCAST.length];e.style.display='block';thud(.05,3000,.12);tone(1000,.9,'sine',.025);let k=0;const j=setInterval(()=>{k++;e.style.transform=`translateX(${(Math.random()-.5)*16}px) skewX(${(Math.random()-.5)*8}deg)`;e.style.opacity=Math.random()<.15?.3:1;if(k>26){clearInterval(j);e.style.display='none';e.style.transform=''}},90)}
+function subFlash(){const c=$('scare'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';c.style.opacity=.45;const Wd=c.width,Ht=c.height,a=Math.min(Wd,Ht)*.7,cx=Wd*(.3+Math.random()*.4),cy=Ht*.5;
+ x.clearRect(0,0,Wd,Ht);x.fillStyle='#050406';x.beginPath();x.ellipse(cx,cy,a*.45,a*.8,0,0,7);x.fill();x.fillStyle='rgba(255,40,20,.95)';x.beginPath();x.arc(cx-a*.14,cy-a*.22,a*.03,0,7);x.arc(cx+a*.14,cy-a*.22,a*.03,0,7);x.fill();
+ x.strokeStyle='rgba(240,232,214,.9)';x.lineWidth=a*.02;x.beginPath();x.arc(cx,cy-a*.2,a*.36,.2*Math.PI,.8*Math.PI);x.stroke();
+ setTimeout(()=>{c.style.display='none';c.style.opacity=1},55)}
+function upd12(dt,t,live){
+ // the effigy turns to face you whenever you are not looking at it
+ const ex=W.eff.position.x,ez=W.eff.position.z,ed=Math.hypot(P.x-ex,P.z-ez);
+ if(W.eff.visible&&!lookingAt(ex,ez,.55)){const want=Math.atan2(P.x-ex,P.z-ez);let df=want-W.eff.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));W.eff.rotation.y+=Math.sign(df)*Math.min(Math.abs(df),dt*.5);if(Math.abs(df)>.3)W.effTurned=1}
+ else if(W.effTurned&&ed<45){W.effTurned=0;tone(70,1.6,'sawtooth',.03,.2,.8);thud(.06,180,.6)}
+ W.eff.rotation.z=Math.sin(t*.37)*.025;
+ // the fire: flares, smoke, crackle, colour drift
+ FX.flareT-=dt;if(FX.flareT<=0&&N.phase!=='dark'){FX.flareT=1.5+Math.random()*3.5;W.fireKick=Math.max(W.fireKick||0,.5+Math.random()*.7);spark(0,1.2+W.fs,0,8,2)}
+ W.flames.forEach((m,i)=>{m.position.x+=(Math.sin(t*3.1+i*2)*.004);m.material.opacity=.6+Math.sin(t*(11+i)+i)*.25});
+ W.flight.intensity*=.85+Math.random()*.3;
+ const fd=Math.hypot(P.x,P.z);FX.crT-=dt;if(FX.crT<=0&&fd<16){FX.crT=.05+Math.random()*.35;thud((.035*(1-fd/16))*(N.phase==='dark'?.3:1)*(.5+Math.random()),2500+Math.random()*2500,.03+Math.random()*.03)}
+ if(Math.random()<dt*(N.phase==='dark'?3:8)){const i=smoke.i++%smokeN;smG.attributes.position.setXYZ(i,(Math.random()-.5)*.6,2+W.fs*1.4,(Math.random()-.5)*.6);smoke.v[i*3]=.25+Math.random()*.3;smoke.v[i*3+1]=.9+Math.random()*.6;smoke.v[i*3+2]=(Math.random()-.5)*.3;smoke.life[i]=7}
+ const sp=smG.attributes.position;for(let i=0;i<smokeN;i++){if(smoke.life[i]>0){smoke.life[i]-=dt;sp.setXYZ(i,sp.getX(i)+smoke.v[i*3]*dt,sp.getY(i)+smoke.v[i*3+1]*dt,sp.getZ(i)+smoke.v[i*3+2]*dt)}else sp.setXYZ(i,0,-80,0)}sp.needsUpdate=true;
+ // analog horror: the tape starts when the bell rings
+ const night=N.phase==='out'||N.phase==='dark';$('vhs').style.display=night?'block':'none';
+ if(night&&live){FX.tape+=dt;const ss=Math.floor(FX.tape),hh=String(Math.floor(ss/3600)).padStart(2,'0'),mm=String(Math.floor(ss/60)%60).padStart(2,'0'),sc=String(ss%60).padStart(2,'0');
+  $('vhsA').textContent=(Math.floor(t*1.5)%2?'\u25CF REC':'\u25B6 PLAY');$('vhsB').textContent=`NIGHT ${String(S.night).padStart(2,'0')}  ${hh}:${mm}:${sc}`;
+  FX.bcT-=dt;if(FX.bcT<=0){FX.bcT=22+Math.random()*25;broadcast()}
+  if(T.on&&N.phase==='dark'){FX.subT-=dt;if(FX.subT<=0){FX.subT=6+Math.random()*9;subFlash()}}}
+ if(!night)FX.tape=0;
+}
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
@@ -897,7 +951,7 @@ function frame(now){
  saveT-=dt;if(saveT<=0){saveT=5;save()}
  requestAnimationFrame(frame);
 }
-initItems();syncWorld();sackUI();syncSet();
+initItems();syncWorld();sackUI();syncSet();moveEffigy();
 requestAnimationFrame(frame);
 window.__hl={tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu};
 }
