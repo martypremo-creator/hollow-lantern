@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollow Lantern v10</title>
-<meta name="claude:search" content="Hollow Lantern v10: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<title>Hollow Lantern v11</title>
+<meta name="claude:search" content="Hollow Lantern v11: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -213,7 +213,7 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v10';
+const STORE='hollow-lantern-v11';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
@@ -351,6 +351,14 @@ ZONES.forEach((Z,i)=>{if(!Z.gate)return;const [gx,gz]=Z.gate,x=gx*WALL_R,z=gz*WA
  gates[i]={g,lk,x,z}});
 function syncGates(){gates.forEach((G,i)=>{if(!G)return;const o=zoneOpen(i);G.g.visible=!o;G.lk.visible=!o})}
 
+// gable roof: triangle spans local x (span), ridge runs along local z (len)
+function gable(span,len,h,rh,wallHex,roofHex,o=.45){const out=[];const sh=new THREE.Shape();sh.moveTo(-span/2,0);sh.lineTo(span/2,0);sh.lineTo(0,rh);sh.lineTo(-span/2,0);
+ const tri=new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false});tri.translate(0,h,-len/2);out.push(colorGeo(tri.toNonIndexed(),wallHex));
+ const run=span/2+o,drop=o*rh/(span/2),L=Math.hypot(run,rh+drop),ang=Math.atan2(rh+drop,run);
+ for(const sx of [-1,1]){const g=new THREE.BoxGeometry(L,.16,len+o*2);g.rotateZ(-sx*ang);g.translate(sx*run/2,h+rh-(rh+drop)/2+.08,0);out.push(colorGeo(g.toNonIndexed(),roofHex))}
+ const rid=new THREE.BoxGeometry(.22,.22,len+o*2+.1);rid.translate(0,h+rh+.1,0);out.push(colorGeo(rid.toNonIndexed(),0x120e0c));
+ return out}
+function xform(list,ry,x,y,z){for(const g of list){g.rotateY(ry);g.translate(x,y,z)}return list}
 // the fire, the house, the keeper, the effigy, cottages, trees, fields
 const W={};
 {
@@ -371,8 +379,20 @@ const W={};
  hp.push(box(H.x1-H.x0,hh,H.t,0,hh/2,H.z0,wc));// back
  hp.push(box(H.t,hh,H.z1-H.z0,H.x0,hh/2,(H.z0+H.z1)/2,wc),box(H.t,hh,H.z1-H.z0,H.x1,hh/2,(H.z0+H.z1)/2,wc));
  const fl=(H.x1-H.x0)/2-H.dw;hp.push(box(fl,hh,H.t,H.x0+fl/2,hh/2,H.z1,wc),box(fl,hh,H.t,H.x1-fl/2,hh/2,H.z1,wc),box(H.dw*2,hh-2.3,H.t,0,2.3+(hh-2.3)/2,H.z1,wc));
- const roof=new THREE.ConeGeometry(7,2.6,4);roof.rotateY(Math.PI/4);roof.scale(1,1,.8);roof.translate(0,hh+1.3,(H.z0+H.z1)/2);hp.push(colorGeo(roof.toNonIndexed(),0x1c1714));
- hp.push(box(.7,2,.7,3,hh+1.6,-14,0x2e2924));// chimney
+ hp.push(...xform(gable(H.z1-H.z0,H.x1-H.x0,hh,2.4,0x2a2520,0x221a14,.55),Math.PI/2,0,0,(H.z0+H.z1)/2));
+ hp.push(box(.9,4.2,.9,3,hh+.9,-14.2,0x3a342e),box(1.1,.2,1.1,3,hh+3,-14.2,0x2a2520));// stone chimney + cap
+ const tb=0x1a120c;// timber frame
+ for(const x of [H.x0,-H.dw-.12,H.dw+.12,H.x1])hp.push(box(.2,hh,.2,x,hh/2,H.z1+.1,tb));
+ for(const x of [H.x0,H.x1])hp.push(box(.2,hh,.2,x,hh/2,H.z0-.1,tb));
+ hp.push(box(H.x1-H.x0+.3,.18,.2,0,hh-.05,H.z1+.12,tb),box(H.x1-H.x0+.3,.18,.2,0,.95,H.z1+.12,tb));
+ hp.push(box(H.x1-H.x0+.4,.4,H.z1-H.z0+.4,0,.2,(H.z0+H.z1)/2,0x3a3630));// stone footing
+ for(const [x0,x1] of [[H.x0,-H.dw],[H.dw,H.x1]]){const m=(x0+x1)/2;hp.push(box(.12,1.4,.2,(x0+m)/2,1.75,H.z1+.12,tb),box(.12,1.4,.2,(m+x1)/2,1.75,H.z1+.12,tb))}
+ // porch: two posts, a little roof, a step
+ hp.push(box(.16,2.6,.16,-1.6,1.3,H.z1+1.3,tb),box(.16,2.6,.16,1.6,1.3,H.z1+1.3,tb));
+ {const pr=new THREE.BoxGeometry(4,.12,1.9);pr.rotateX(.28);pr.translate(0,2.75,H.z1+.85);hp.push(colorGeo(pr.toNonIndexed(),0x221a14))}
+ hp.push(box(2.6,.18,.9,0,.09,H.z1+.6,0x4a4540));
+ // window frames + shutters
+ for(const x of [-2.5,2.5]){hp.push(box(1,.1,.12,x,2.2,H.z1+.24,tb),box(1,.1,.12,x,1.4,H.z1+.24,tb),box(.1,.9,.12,x-.45,1.8,H.z1+.24,tb),box(.1,.9,.12,x+.45,1.8,H.z1+.24,tb),box(.05,.8,.1,x,1.8,H.z1+.26,tb),box(.32,.9,.06,x-.72,1.8,H.z1+.22,0x2a2018),box(.32,.9,.06,x+.72,1.8,H.z1+.22,0x2a2018))}
  hp.push(box(H.x1-H.x0-.4,.05,H.z1-H.z0-.4,0,.03,(H.z0+H.z1)/2,0x3a2e22));// floor boards
  hp.push(box(1.6,.6,.9,-2.8,.3,-15,0x3a2a1c),box(1.4,.8,.8,2.6,.4,-15.1,0x3a2a1c),box(.9,1,.9,2.6,.5,-11,0x2a2018));// bed, table, chest
  hp.push(box(1.2,1.2,.5,0,.6,-15.6,0x4a4038));// hearth stone
@@ -381,9 +401,13 @@ const W={};
  addCol(H.x0-.2,-H.dw,H.z1-.2,H.z1+.2);addCol(H.dw,H.x1+.2,H.z1-.2,H.z1+.2);
  W.doorCol=addCol(-H.dw,H.dw,H.z1-.2,H.z1+.2,'door');
  const door=new THREE.Group();door.position.set(-H.dw,0,H.z1);scene.add(door);door.add(new THREE.Mesh(merge([box(H.dw*2,2.3,.12,H.dw,1.15,0,0x3a2a1a),box(.1,.1,.15,H.dw*1.7,1.1,.08,0x8a7a5a),box(H.dw*2,.12,.16,H.dw,1.6,0,0x2a1c10),box(H.dw*2,.12,.16,H.dw,.6,0,0x2a1c10)]),MAT));
- W.door=door;W.doorOpen=true;W.doorA=-1.6;
+ W.door=door;W.doorOpen=true;W.doorA=-1.6;W.doorCol.on=false;
  const ember=new THREE.PointLight(0xff8040,6,7,1.6);ember.position.set(0,1,-14.6);scene.add(ember);W.ember=ember;const eg=glowSprite(0xff7030,1.2,.8);eg.position.set(0,.5,-15.2);scene.add(eg);
  W.wins=[];[[-2.5,H.z1+.19],[2.5,H.z1+.19]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.8,.7),new THREE.MeshBasicMaterial({color:0xc07830}));w.position.set(x,1.8,z);scene.add(w);W.wins.push(w)});
+ // the night bell: a post by the porch. Ring it to end the work hours early
+ {const bp=[stick(V(0,0,0),V(0,3.2,0),.1,0x1a120c,5),stick(V(-.1,3.1,0),V(.9,3.1,0),.07,0x1a120c,4)];scene.add(new THREE.Mesh(merge(bp),MAT));
+  const nb=new THREE.Mesh(new THREE.ConeGeometry(.32,.55,8,1,true),new THREE.MeshLambertMaterial({color:0x5a4a2a,side:THREE.DoubleSide}));nb.position.set(.75,2.65,0);
+  const g=new THREE.Group();g.position.set(5.6,0,-7.4);g.add(scene.children[scene.children.length-1]);g.add(nb);scene.add(g);W.nbell=nb;W.nbellPos=V(5.6,0,-7.4);addCol(5.45,5.75,-7.55,-7.25)}
  // keeper by the fire
  const kp=[cone(.6,2.4,0,0,0,0x0e0c10,6),ball(.32,0,2.5,0,0x0e0c10),stick(V(.5,0,0),V(.6,2.9,0),.04,0x3a2c1c),box(.22,.3,.22,.78,2.55,0,0x3a2c1c)];
  const kpos=V(-3.1,0,-11.4);const keeper=new THREE.Mesh(merge(kp),MAT);keeper.position.copy(kpos);scene.add(keeper);W.keeper=kpos;W.kmesh=keeper;addCol(kpos.x-.5,kpos.x+.5,kpos.z-.5,kpos.z+.5);
@@ -398,7 +422,13 @@ const W={};
  // cottages around the moor
  W.windows=[];const cot=[];
  [[-27,12,.4],[-22,24,.9],[25,14,-.5],[19,27,.3],[28,-10,-1.2],[-28,-6,1.1],[12,-29,.2],[-6,31,-.2],[30,3,-1.5],[-14,-30,.6]].forEach(([x,z,r],i)=>{const w=2.6+hash(i),h=1.8+hash(i+9)*.8,y=groundH(x,z);
-  const g=merge([box(w,h,2.2,0,h/2,0,0x2a2622),cone(w*.85,1.6+hash(i),0,h,0,0x1c1714,4),box(.3,.9,.3,w*.3,h+.9,-.3,0x2a2622)]);g.rotateY(r);g.translate(x,y,z);cot.push(g);
+  const rh=1.1+hash(i)*.7,tb=0x1a120c,parts=[box(w,h,2.2,0,h/2,0,0x2a2622),box(w+.25,.3,2.45,0,.15,0,0x3a3630),...gable(w,2.2,h,rh,0x262220,0x1c1612,.35).map(g=>{g.rotateY(Math.PI/2);g.rotateY(-Math.PI/2);return g}),
+   box(.5,rh+1.2,.5,w*.32,h+rh*.5+.3,-.4,0x3a342e),box(.6,.12,.6,w*.32,h+rh+.9,-.4,0x2a2520),
+   box(.62,1.3,.06,-w*.28,.65,1.12,0x2e2016),box(.75,.1,.1,-w*.28,1.33,1.14,tb),
+   box(.12,h,.14,-w/2,h/2,1.12,tb),box(.12,h,.14,w/2,h/2,1.12,tb),box(w,.12,.14,0,h-.06,1.12,tb),
+   box(.18,.55,.05,-.38,h*.55,1.13,0x2a2018),box(.18,.55,.05,.38,h*.55,1.13,0x2a2018)];
+  if(hash(i+3)>.5)parts.push(box(1.2,h*.6,1.4,w/2+.55,h*.3,.1,0x262220),...gable(1.4,1.2,h*.6,.5,0x262220,0x1c1612,.2).map(g=>{g.rotateY(Math.PI/2);g.translate(w/2+.55,0,.1);return g}));
+  const g=merge(parts);g.rotateY(r);g.translate(x,y,z);cot.push(g);
   const win=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({color:0x1a1008}));win.position.set(x+Math.sin(r)*1.12,y+h*.55,z+Math.cos(r)*1.12);win.rotation.y=r;scene.add(win);W.windows.push(win);
   const s=Math.max(w,2.2)/2+.3;addCol(x-s,x+s,z-s,z+s)});
  scene.add(new THREE.Mesh(merge(cot),MAT));
@@ -572,7 +602,7 @@ function lightsOut(){N.phase='out';N.order=posts.map((p,i)=>i).sort((a,b)=>Math.
  bell(130,.14);setTimeout(()=>bell(130,.1),1800);msg('The Keeper rings the bell.','The lanterns are going out. Stay out for greed, or get inside the house and bar the door.',5000);
  setTimeout(()=>{if(N.phase!=='work'&&!T.on){T.mode='hunt';spawnThing(34)}},6000)}
 function updNight(dt,t){
- if(N.phase==='work'){N.t+=dt;if(N.t>=workLen())lightsOut();
+ if(N.phase==='work'){const pl=workLen()-N.t;N.t+=dt;const nl=workLen()-N.t;if(pl>60&&nl<=60){bell(98,.05)}if(pl>25&&nl<=25){bell(98,.06);setTimeout(()=>bell(98,.05),1500);whisper()}if(N.t>=workLen())lightsOut();
   // rare: it watches from the treeline during the work hours
   if(S.night>=2&&!T.on&&Math.random()<dt/120){T.mode='watch';T.watchT=8;spawnThing(32)}}
  else{
@@ -633,7 +663,7 @@ let shopOpen=false,menuOpen=false;
 function openShop(){shopOpen=true;releaseMouse();renderShop();$('shop').style.display='flex';tone(330,.4,'sine',.05);$('kq').textContent='"'+KEEP[S.kl%KEEP.length]+'"'}
 function closeShop(){shopOpen=false;$('shop').style.display='none';capture()}
 function renderShop(){
- let h=N.phase==='work'?'<button class="item" data-bell="1"><b>Ring the bell now</b><small>End the work hours early. The lanterns start going out as soon as you leave.</small><span class="c">RING</span></button>':'';h+='<div class="sec">Tools</div>';
+ let h='<div class="sec">Tools</div>';
  for(const u of UPG){const c=uCost(u),mx=lv(u.k)>=u.max;h+=`<button class="item" data-u="${u.k}" ${mx||S.bank<c?'disabled':''}><b>${u.n} <span class="lv">${lv(u.k)}/${u.max}</span></b><small>${u.d}</small><span class="c">${mx?'DONE':fmt(c)}</span></button>`}
  h+='<div class="sec">Helpers</div>';
  for(const x of HELP){if(!ab(x.need)){h+=`<button class="item" disabled><b>Something more</b><small>Feed the fire to ${fmt(FIRE[x.need][0])} first.</small><span class="c">LOCKED</span></button>`;continue}const c=hCost(x),bc=x.bones;h+=`<button class="item" data-h="${x.k}" ${S.bank<c||S.bones<bc?'disabled':''}><b>${x.n} <span class="lv">${S.helpers[x.k]} working</span></b><small>${x.d} Carries ${x.carry} at a time.</small><span class="c">${fmt(c)}${bc?' + '+bc+' BONES':''}</span></button>`}
@@ -692,6 +722,7 @@ function interact(){if(shopOpen){closeShop();return}if(N.phase==='tally')return;
  if(near==='keeper')openShop();
  else if(near==='door'){setDoor(!W.doorOpen);if(!W.doorOpen&&inHouse()&&N.phase==='work')msg('The door is barred.','The night is still young. Open it again when you are ready.',2400)}
  else if(near==='heart')takeHeart();
+ else if(near==='nbell'){if(N.phase==='work'){W.nbellSwing=1;lightsOut()}}
  else if(near&&near.gate!=null){const Z=ZONES[near.gate];msg('Locked.',`The Keeper sells the key to ${Z.n}.`,2400);thud(.08,500,.15)}}
 
 // ================= UPDATE =================
@@ -733,11 +764,13 @@ function updPlayer(dt,t){
  near=null;const H=W.house;
  if(Math.hypot(P.x-W.keeper.x,P.z-W.keeper.z)<2.2)near='keeper';
  else if(effNear())near='heart';
+ else if(Math.hypot(P.x-W.nbellPos.x,P.z-W.nbellPos.z)<2.2)near='nbell';
  else if(Math.abs(P.x)<2.2&&Math.abs(P.z-H.z1)<2)near='door';
  else for(let i=1;i<ZONES.length;i++){if(zoneOpen(i))continue;const G=gates[i];if(Math.hypot(P.x-G.x,P.z-G.z)<3.4){near={gate:i};break}}
  const pr=$('prompt'),E=TOUCH?'TAP E':'E';
  if(near==='keeper'){pr.textContent=E+': TALK TO THE KEEPER';pr.style.display='block'}
  else if(near==='door'){pr.textContent=E+(W.doorOpen?(inHouse()?': BAR THE DOOR':': CLOSE THE DOOR'):': OPEN THE DOOR');pr.style.display='block'}
+ else if(near==='nbell'){pr.textContent=N.phase==='work'?E+': RING THE BELL (END THE WORK HOURS)':'THE BELL HAS RUNG';pr.style.display='block'}
  else if(near==='heart'){pr.textContent=E+": TAKE THE EFFIGY'S HEART";pr.style.display='block'}
  else if(near){pr.textContent=ZONES[near.gate].n.toUpperCase()+': LOCKED';pr.style.display='block'}else pr.style.display='none';
 }
@@ -762,7 +795,8 @@ function updWorld(dt,t){
  W.ember.intensity=5+Math.sin(t*7)*.8;
  for(const b of W.bells){b.ring=Math.max(0,b.ring-dt*.4);b.m.rotation.z=Math.sin(t*9+b.x)*.35*b.ring+Math.sin(t*1.3+b.x)*.04}
  const lit=posts.filter(p=>p.lit).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));
- lightPool.forEach((l,i)=>{const p=lit[i];if(p){l.visible=true;l.position.set(p.x,groundH(p.x,p.z)+2.1,p.z);l.distance=postR()*2;l.intensity=8+Math.sin(t*10+i)*.6}else l.visible=false});
+ const wf=N.phase==='work'?Math.max(0,1-N.t/workLen()):0,gut=N.phase==='work'&&wf<.2?(Math.random()<.08?.35:1):1;lightPool.forEach((l,i)=>{const p=lit[i];if(p){l.visible=true;l.position.set(p.x,groundH(p.x,p.z)+2.1,p.z);l.distance=postR()*2;l.intensity=(8+Math.sin(t*10+i)*.6)*(N.phase==='work'?.7+.3*wf:1)*gut}else l.visible=false});
+ W.nbell.rotation.z=Math.sin(t*8)*.4*(W.nbellSwing||0);W.nbellSwing=Math.max(0,(W.nbellSwing||0)-dt*.3);
  for(const p of posts){p.pool.scale.setScalar(postR());if(p.lit)p.f.material.opacity=.7+Math.sin(t*9+p.x)*.08}
  W.kmesh.visible=true;W.kmesh.rotation.y=Math.atan2(P.x-W.keeper.x,P.z-W.keeper.z);
 }
@@ -775,8 +809,8 @@ function hud(){
  const lo=fl?FIRE[fl-1][0]:0,hi=fl<FIRE.length?FIRE[fl][0]:1;$('fireBar').firstElementChild.style.width=(fl<FIRE.length?Math.min(100,(S.life-lo)/(hi-lo)*100):100)+'%';
  $('nightN').textContent='Night '+S.night;
  const night=N.phase==='out'||N.phase==='dark';
- if(N.phase==='work'){const left=Math.max(0,workLen()-N.t);$('clockBar').firstElementChild.style.width=(left/workLen()*100)+'%';$('clockS').textContent=`The bell rings in ${Math.ceil(left)}s`}
- else if(N.phase==='out'){const n=posts.filter(p=>p.lit).length;$('clockBar').firstElementChild.style.width=(n/posts.length*100)+'%';$('clockS').textContent=`${n} lanterns still lit. Stay out for greed, or bar the door.`}
+ if(N.phase==='work'){const left=Math.max(0,workLen()-N.t);const fr=left/workLen();$('clockBar').style.visibility='hidden';$('clockS').textContent=fr>.66?'The night is young.':fr>.36?'The moon is climbing.':fr>.14?'The wind is turning.':'The Keeper is reaching for the bell.'}
+ else if(N.phase==='out'){$('clockBar').style.visibility='visible';const n=posts.filter(p=>p.lit).length;$('clockBar').firstElementChild.style.width=(n/posts.length*100)+'%';$('clockS').textContent=`${n} lanterns still lit. Stay out for greed, or bar the door.`}
  else if(N.phase==='dark'){$('clockBar').firstElementChild.style.width='0%';$('clockS').textContent='Only the house is safe. It is getting faster.'}
  if(P.chain>=2){$('streak').style.display='block';$('streakN').textContent=`STREAK ${P.chain}  x${streakMul().toFixed(2)}`;$('streak').querySelector('i').style.width=Math.max(0,P.ct/2.6*100)+'%'}else $('streak').style.display='none';
  $('goal').textContent=S.won?'The effigy is ash. The moor is yours now.':P.heart?'Carry the heart to the great fire. It is coming.':ab(10)?"The effigy is open. Take its heart and give it to the fire.":`Goal: burn the wicker effigy. ${Math.min(fl,10)} of 10 bindings burned. Feed the fire to cut the rest.`;
@@ -809,16 +843,23 @@ face.visible=false;scene.add(face);
 const SP={t:20+Math.random()*25,peekT:0,faceT:0,steps:0,stepT:0,flick:null,flickT:0};
 function doSpook(kind){const kinds=['peek','peek','steps','whisper','window','flicker'];kind=kind||kinds[Math.floor(Math.random()*kinds.length)];
  if(kind==='peek'){const side=Math.random()<.5?-1:1;for(let k=0;k<12;k++){const off=side*(.5+Math.random()*.3),r=18+Math.random()*8;const x=P.x-Math.sin(P.yaw+off)*r,z=P.z-Math.cos(P.yaw+off)*r;if(!hitCol(x,z,.6)&&zoneAt(x,z)>=0&&!inLight(x,z)){peek.position.set(x,groundH(x,z),z);peek.rotation.y=Math.atan2(P.x-x,P.z-z);peek.visible=true;SP.peekT=4.5;return}}}
- if(kind==='steps'){SP.steps=4;SP.stepT=.2;return}
+ if(kind==='steps'){SP.steps=4;SP.stepT=.2;SP.behind=true;return}
  if(kind==='whisper'){whisper();return}
  if(kind==='window'){const ws=W.windows.filter(w=>Math.hypot(w.position.x-P.x,w.position.z-P.z)>12&&Math.hypot(w.position.x-P.x,w.position.z-P.z)<40);if(ws.length){const w=ws[Math.floor(Math.random()*ws.length)];face.position.copy(w.position);face.position.x+=Math.sin(w.rotation.y)*.05;face.position.z+=Math.cos(w.rotation.y)*.05;face.visible=true;SP.faceT=9;return}}
  if(kind==='flicker'||true){const lit=posts.filter(p=>p.lit).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));const p=lit[0];if(p&&Math.hypot(p.x-P.x,p.z-P.z)<14){SP.flick=p;SP.flickT=1.3;p.f.visible=false;p.pool.visible=false;thud(.08,180,.4)}else whisper()}}
 function updSpooks(dt,t){
  if((N.phase==='work'||N.phase==='out')&&!T.on&&!inHouse()){SP.t-=dt;if(SP.t<=0){SP.t=35+Math.random()*45;doSpook()}}
- if(peek.visible){SP.peekT-=dt;const d=Math.hypot(peek.position.x-P.x,peek.position.z-P.z);if(SP.peekT<=0||d<9||lookingAt(peek.position.x,peek.position.z,.97)){peek.visible=false;if(SP.peekT>0){T.fear=Math.max(T.fear,.75);thud(.12,2200,.15)}}}
+ if(peek.visible){SP.peekT-=dt;const d=Math.hypot(peek.position.x-P.x,peek.position.z-P.z);const lk=lookingAt(peek.position.x,peek.position.z,SP.close?.8:.97);if(SP.peekT<=0||(!SP.close&&d<9)||lk){peek.visible=false;if(lk){miniScare(SP.close)}SP.close=false}}
  if(face.visible){SP.faceT-=dt;const d=Math.hypot(face.position.x-P.x,face.position.z-P.z);if(SP.faceT<=0||d<7){face.visible=false;T.fear=Math.max(T.fear,.5)}}
- if(SP.steps>0){SP.stepT-=dt;if(SP.stepT<=0){SP.steps--;SP.stepT=.48;thud(.035+(.03*(4-SP.steps)),220,.14);if(!SP.steps)setTimeout(()=>whisper(),500)}}
+ if(SP.steps>0){SP.stepT-=dt;if(SP.stepT<=0){SP.steps--;SP.stepT=.48;thud(.035+(.03*(4-SP.steps)),220,.14);if(!SP.steps){const a=P.yaw,x=P.x+Math.sin(a)*4.5,z=P.z+Math.cos(a)*4.5;if(!hitCol(x,z,.4)&&zoneAt(x,z)>=0){peek.position.set(x,groundH(x,z),z);peek.rotation.y=Math.atan2(P.x-x,P.z-z);peek.visible=true;SP.peekT=5;SP.close=true}else whisper()}}}
  if(SP.flick){SP.flickT-=dt;if(SP.flickT<=0){if(SP.flick.lit){SP.flick.f.visible=true;SP.flick.pool.visible=true}SP.flick=null}}}
+function miniScare(big){T.fear=1;sting();if(!big){thud(.2,2200,.2);return}
+ const c=$('scare'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';c.style.opacity=.85;const Wd=c.width,Ht=c.height,cx=Wd/2;let k=0;
+ const draw=()=>{k++;const a=Math.min(Wd,Ht)*(.5+k*.06),cy=Ht*.5;x.clearRect(0,0,Wd,Ht);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,Wd,Ht);
+  x.fillStyle='#050406';x.beginPath();x.ellipse(cx+(Math.random()-.5)*20,cy,a*.5,a*.85,0,0,7);x.fill();
+  x.fillStyle='rgba(255,40,20,.95)';x.beginPath();x.arc(cx-a*.15,cy-a*.25,a*.03,0,7);x.arc(cx+a*.15,cy-a*.25,a*.03,0,7);x.fill();
+  for(let i=0;i<Wd*Ht/700;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.2})`;x.fillRect(Math.random()*Wd,Math.random()*Ht,2,2)}
+  if(k<7)requestAnimationFrame(draw);else{c.style.display='none';c.style.opacity=1}};draw()}
 function takeHeart(){if(P.heart||S.won)return;P.heart=true;heldHeart.visible=true;bell(98,.14);thud(.4,200,.8);tone(55,2,'sawtooth',.06,.01,.5);
  msg('The heart is heavy and warm.','Carry it to the great fire. Everything goes dark.',4000);
  if(N.phase==='work')lightsOut();setTimeout(()=>{if(P.heart&&!T.on){T.mode='hunt';spawnThing(24)}},2500)}
