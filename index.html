@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hollow Lantern v18</title>
-<meta name="claude:search" content="Hollow Lantern v22: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<meta name="claude:search" content="Hollow Lantern v23: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -262,12 +262,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v22';
+const STORE='hollow-lantern-v23';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -893,7 +893,7 @@ function updPlayer(dt,t){
  if(P.air){P.vy-=14*dt;P.jy=(P.jy||0)+P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;P.air=false;thud(.05,220,.15)}}
  const run=(keys.ShiftLeft||keys.ShiftRight||tch.run)&&ab(0)&&!P.crouch;
  const len=Math.hypot(fx,fz);let moving=false;const zi=zoneAt(P.x,P.z);
- if(P.rooted>0)P.rooted-=dt;
+ if(P.rooted>0){const struggle=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Space)?1.8:1;P.rooted-=dt*struggle;if(P.rooted<=0){P.still=-2.5;msg('You tear free.','',1200)}}
  else if(len>.1&&!caughtT){fx/=Math.max(1,len);fz/=Math.max(1,len);
   const sp=walkV()*(run?1.65:1)*(P.crouch?.55:1)*(zi===3?Math.min(1,ZONES[3].slow+.15*relN(3)):1)*(P.heart?.85:1)*dt;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);const dx=(fx*c+fz*s)*sp,dz=(-fx*s+fz*c)*sp;
@@ -905,7 +905,7 @@ function updPlayer(dt,t){
  if(P.dashT>0){P.dashT-=dt;const st=17*dt*(zi===3?.7:1),nx=P.x+P.dx*st,nz=P.z+P.dz*st;if(allowed(nx,nz)){P.x=nx;P.z=nz}else if(allowed(nx,P.z))P.x=nx;else if(allowed(P.x,nz))P.z=nz;moving=true;P.rooted=0}
  P.mv=moving||P.dashT>0;P.runN=run||P.dashT>0;
  // root field: roots grab if you stand still
- if(zi===1&&N.phase!=='tally'&&!relDone(1)){if(moving||P.air)P.still=0;else{P.still+=dt;if(P.still>(N.phase==='work'?2.2:1.6)){P.still=0;P.rooted=(N.phase==='work'?1.4:2.1)*(1-.25*relN(1));P.rootedMax=P.rooted;rootScream();if(HS[1]&&HS[1].on){HS[1].lx=P.x;HS[1].lz=P.z;if(HS[1].st==='idle'){HS[1].st='alert';HS[1].at=1.1}}thud(.1,150,.4);msg('Roots take your ankles.','Keep moving in the root field.',1800)}}}
+ if(zi===1&&N.phase!=='tally'&&!relDone(1)&&P.rooted<=0){if(moving||P.air)P.still=Math.min(P.still,0);else{P.still+=dt;if(P.still>(N.phase==='work'?2.2:1.6)){P.still=0;P.rooted=(N.phase==='work'?1.4:2.1)*(1-.25*relN(1));P.rootedMax=P.rooted;rootScream();if(HS[1]&&HS[1].on){HS[1].lx=P.x;HS[1].lz=P.z;if(HS[1].st==='idle'){HS[1].st='alert';HS[1].at=1.1}}thud(.1,150,.4);msg('Roots take your ankles.','Keep moving in the root field.',1800)}}}
  // bells
  if(zi===4)for(const b of W.bells){b.cool-=dt;if(b.cool<=0&&Math.hypot(b.x-P.x,b.z-P.z)<1.6){b.cool=6;b.ring=1;bell(260+hash(b.x)*120,.09);if(!T.on&&N.phase==='work'){T.mode='summon';T.summonT=14;spawnThing(28);msg('Something heard that.','',2200)}}}
  const y=groundH(P.x,P.z)+1.6-.6*(P.ch||0)+(P.jy||0)+(moving&&!P.air?Math.sin(P.bob)*.05:0);
@@ -1051,7 +1051,7 @@ function winGame(){if(S.won)return;P.heart=false;heldHeart.visible=false;S.won=1
 $('winGo').onclick=()=>{$('win').style.display='none';winOpen=false;endNight('You burned the effigy.')};
 const effNear=()=>ab(10)&&!S.won&&!P.heart&&Math.hypot(P.x-W.eff.position.x,P.z-W.eff.position.z)<4.5;
 function upd10(dt,t,live){
- P.scoopKick=Math.max(0,(P.scoopKick||0)-dt*3);scoopG.rotation.x=-.25-P.scoopKick*.9;scoopG.position.y=-.36+P.scoopKick*.06+Math.sin(P.bob*.5)*.01;
+ P.scoopKick=Math.max(0,(P.scoopKick||0)-dt*3);scoopG.rotation.x=-.25-P.scoopKick*.7;scoopG.position.y=-.36+P.scoopKick*.03+Math.sin(P.bob*.5)*.01;if(W.armG)W.armG.position.y=scoopG.position.y;
  const cap=sackCap(),fill=P.sack.length/cap,full=P.sack.length>=cap;if(!full)P.wasFull=false;
  bagG.scale.setScalar(.55+fill*.6);bagG.rotation.z=Math.sin(t*1.3)*.06;bagGlow.material.opacity=full?.5+Math.sin(t*6)*.3:fill*.25;
  $('fullglow').style.opacity=full?(.25+Math.sin(t*5)*.1):0;
@@ -1320,7 +1320,8 @@ const STK=[];function fireStake(h){const m=new THREE.Mesh(merge([stick(V(0,0,-.5
 // ================= v20: ARMS, ROOTS THAT REACH, FIELD RELICS =================
 // arms: a sleeve and a hand on the scoop, another on the lantern ring, a strap on the satchel
 {const sk=0x8a6e5c,sl=0x2a2420;
- scoopG.add(new THREE.Mesh(merge([box(.06,.05,.07,0,-.01,.21,sk),box(.065,.014,.05,0,.022,.2,0x7a604f),...[0,1,2].map(k=>box(.012,.02,.06,-.022+k*.022,-.035,.2,0x7a604f)),stick(V(0,-.01,.25),V(-.06,-.36,.62),.04,sl,6),box(.07,.03,.03,0,-.01,.245,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
+ scoopG.add(new THREE.Mesh(merge([box(.06,.05,.07,0,-.01,.21,sk),box(.065,.014,.05,0,.022,.2,0x7a604f),...[0,1,2].map(k=>box(.012,.02,.06,-.022+k*.022,-.035,.2,0x7a604f)),box(.07,.03,.03,0,-.01,.245,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
+ {for(const c of scoopG.children)c.position.z-=.22;scoopG.position.z+=.22*.8;const armG=new THREE.Group();cam.add(armG);armG.position.copy(scoopG.position);armG.scale.setScalar(.8);armG.rotation.x=-.25;armG.add(new THREE.Mesh(stick(V(0,-.01,.03),V(-.06,-.36,.4),.04,sl,6),new THREE.MeshBasicMaterial({vertexColors:true})));W.armG=armG}
  lantern.add(new THREE.Mesh(merge([box(.09,.07,.08,0,.27,0,sk),box(.095,.02,.06,0,.31,.0,0x7a604f),stick(V(0,.27,.02),V(.12,-.4,.5),.045,sl,6),box(.1,.04,.04,.01,.24,.03,0x3a3028)]),new THREE.MeshBasicMaterial({vertexColors:true})));
  bagG.add(new THREE.Mesh(merge([stick(V(.02,.1,0),V(.18,.55,.05),.012,0x3a2a1a,3),stick(V(-.03,.1,0),V(-.12,.6,.05),.012,0x3a2a1a,3)]),new THREE.MeshBasicMaterial({vertexColors:true})))}
 // roots that reach for you
