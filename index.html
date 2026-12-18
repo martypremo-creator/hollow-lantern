@@ -90,6 +90,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #dev{position:fixed;left:12px;top:12px;width:310px;max-height:92vh;overflow:auto;background:#0b0908f0;border:1px solid #a33;padding:10px 12px;z-index:40;display:none;font:12px/1.3 Inter,system-ui,sans-serif;color:#e8dcc0}
 #dev h4{margin:8px 0 4px;font:700 10px Silkscreen,monospace;color:#e06050;letter-spacing:1px}#dev button{margin:2px;padding:5px 7px;background:#1d1510;color:#e8dcc0;border:1px solid #5a4030;font:11px Inter,system-ui,sans-serif;cursor:pointer}#dev button:hover{border-color:#e0a050}#dev button.on{background:#5a2018;border-color:#e06050}
 #nightN,#clockBar{display:none!important}
+#howP .how{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;padding:14px 4px;overflow:auto;max-height:68vh}#howP .how div{display:flex;flex-direction:column;gap:2px}#howP .how b{font:400 19px 'IM Fell English',serif;color:var(--amber)}#howP .how span{color:#cfc4ae;font-size:14px;line-height:1.35}
 body.title .hud,body.title #vhs{opacity:0!important}
 #start .card{max-width:560px;padding:28px;text-align:center}
 #start h1{font:400 104px/1 "IM Fell English",serif;margin:0 0 14px;color:#f0e2c0;animation:hlflick 7s infinite}
@@ -178,7 +179,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
 <div id="fullglow"></div>
 <div class="panel" id="mapP"><div class="box" style="max-width:980px;width:96vw"><header><h2>The map and the ledger</h2><span class="cash" id="mapS"></span><button class="close" id="mapClose">CLOSE</button></header><div style="display:flex;gap:18px;padding:14px 18px;flex-wrap:wrap"><canvas id="mapC" width="560" height="560" style="width:min(560px,60vh);height:min(560px,60vh);background:#1c1610;border:1px solid #3a2f22"></canvas><div style="flex:1;min-width:240px"><h3 style="font:400 22px 'IM Fell English',serif;margin:0 0 8px">Tonight's ledger</h3><ul id="taskUL" style="list-style:none;padding:0;margin:0;line-height:1.5"></ul><p style="color:var(--dim);font:italic 14px 'IM Fell English',serif;margin-top:16px">The map fills in where you have walked. It stays in the house.</p><div id="mapLegend" style="font-size:13px;color:var(--dim);line-height:1.7"></div></div></div></div></div>
 <div id="win"><div class="box"><h2>The effigy burns</h2><p id="winP"></p><ul id="winL"></ul><button id="winGo">KEEP WALKING THE MOOR</button></div></div>
-<div class="hud" id="greed"><div id="greedN">GREED x1.00</div><div id="greedS">Everything you feed the fire in the dark is multiplied.</div></div>
+<div class="hud" id="greed"><div id="greedN">GREED x1.00</div><div id="greedS">You are out after the bell: everything you feed is multiplied. It resets if you are taken.</div></div>
 <div class="hud" id="tr">
   <div id="clock"><div id="nightN">Night 1</div><div id="clockBar"><i></i></div><div id="clockS"></div></div>
   <div id="ibs"><button class="ib" id="mute" aria-label="Sound on or off">SND</button><button class="ib" id="fsb" aria-label="Full screen">FULL</button><button class="ib" id="gear" aria-label="Settings">MENU</button></div>
@@ -201,6 +202,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
   <p class="hint">W A S D &nbsp;·&nbsp; MOUSE &nbsp;·&nbsp; ESC FOR EVERYTHING ELSE</p>
 </div></div>
 <div id="tip"></div>
+<div class="panel" id="howP" style="z-index:30"><div class="box"><header><h2>How it works</h2><button class="close" id="howX">BACK</button></header><div class="how"><div><b>The great fire</b><span>The fire in the middle of the village. Feed it glints. It pays you remnants and grows. Feed it to 5M and the wicker effigy burns.</span></div><div><b>Glints</b><span>The glowing bits on the ground. Walk into them. Golden ones are worth far more.</span></div><div><b>Satchel</b><span>What you can carry (bottom left). When it is full, go feed the fire. The Keeper sells a deeper one.</span></div><div><b>Remnants</b><span>What the fire pays you (top right). Spend them with the Keeper.</span></div><div><b>Bones</b><span>Rarer. Found on the ground, in relics and in the ledger. They buy bone charms, which you keep.</span></div><div><b>The Keeper</b><span>The robed figure in your house. Press E near him to buy tools, helpers, bone charms and field keys.</span></div><div><b>Your house</b><span>The one by the great fire, with the lantern on its roof. Inside, press E at the door to bar it. Then sleep in the bed to end the night.</span></div><div><b>The bell</b><span>The tape counter (bottom right) counts up. At 03:00 the Keeper rings the bell and the lanterns go out one by one.</span></div><div><b>Greed</b><span>If you stay out after the bell, everything you feed is multiplied by greed. It climbs the longer you stay out, faster in full dark. Taken? It is gone.</span></div><div><b>Streak</b><span>Pick glints up one right after another and each is worth more. Pause too long and it resets.</span></div><div><b>Being taken</b><span>The tall thing takes you outright. You lose what you carry, a fifth of your remnants, a helper, and your unbroken nights.</span></div><div><b>Hearts</b><span>Top left. Field hunters wound you instead of taking you. Lose them all and you are taken. They come back each night.</span></div><div><b>Unbroken nights</b><span>Every night you are not taken makes everything you feed worth 10% more, and it stacks.</span></div><div><b>Helpers</b><span>Straw children, scarecrows and wicker men gather for you. Send them to fields in the Helpers tab. They go inside when the bell rings.</span></div><div><b>Offering basins</b><span>They light by themselves as the fire grows. Each one wakes something new.</span></div><div><b>Cottage chests</b><span>Each cottage has a chest at the back. Open it once a night. It is a gamble.</span></div><div><b>Fields</b><span>Bought with keys in the Fields tab. Each has three rooms (deeper pays more) and its own hunter at night, with its own counter.</span></div><div><b>Tonight's ledger</b><span>Three small tasks each night (top left). Each pays bones and remnants. The map by the window shows where you have walked.</span></div><div><b>Curios</b><span>Trinkets from the chests. Press Tab to see what you have.</span></div></div></div></div>
 <div id="dev"></div>
 
 <div class="panel" id="shop"><div class="box">
@@ -220,7 +222,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
     <label>Invert mouse Y<input type="checkbox" id="sInv" style="justify-self:start;width:22px;height:22px;accent-color:var(--amber)"><span></span></label>
     <div class="keys" style="justify-content:start;margin:4px 0"><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run</span><b>SPACE</b><span>Jump</span><b>C / CTRL</b><span>Crouch</span><b>Q</b><span>Dash</span><b>E</b><span>Keeper, doors, gates, relics</span><b>F</b><span>Full screen</span><b>ESC</b><span>This menu</span></div>
     <div class="row"><span style="color:var(--dim);font:700 12px Silkscreen,monospace">DISPLAY</span><button id="mFull">FULL SCREEN</button><button id="mWin">WINDOWED</button></div>
-    <div class="row"><button id="mCur">CURIOS (TAB)</button><button id="mSnd">SOUND ON/OFF</button></div>
+    <div class="row"><button id="mHow" style="border-color:var(--amber);color:var(--amber)">HOW IT WORKS</button><button id="mCur">CURIOS (TAB)</button><button id="mSnd">SOUND ON/OFF</button></div>
     <div class="row"><button id="mNight">RING THE BELL</button><span id="mNightS" style="color:var(--dim);font-size:13px"></span></div>
     <div class="row"><button id="mSave">SAVE NOW</button><button id="mQuit">SAVE AND QUIT</button><span id="mSaveS" style="color:var(--dim);font-size:13px">Your game also saves itself every few seconds. Save and quit takes you back to the title.</span></div>
     <div class="row"><button class="main" id="resume">RESUME</button><button id="wipe">START OVER</button></div>
@@ -285,12 +287,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v25';
+const STORE='hollow-lantern-v26';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -817,7 +819,7 @@ function lunge(){const c=$('scare'),x=c.getContext('2d');c.width=innerWidth;c.he
 function endNight(caughtLine,taken=false){N.phase='tally';if(taken)S.unb=0;else S.unb=(S.unb||0)+1;releaseMouse();if(P.heart){P.heart=false}
  $('tT').textContent='Night '+S.night+(taken?': you were taken':' is over');$('tP').textContent='"'+KEEP[S.kl%KEEP.length]+'"';
  $('tL').innerHTML=[caughtLine||'You barred the door in time.',`Fed to the fire tonight: ${fmt(N.haul)}`,`Best greed: x${N.bestGreed.toFixed(2)}`,`Best streak: ${P.bestChain||0}`,`Helpers working: ${helpers.length}`,taken?'Unbroken nights: back to 0':`Unbroken nights: ${S.unb} (everything fed x${unbMul().toFixed(2)})`,`Tasks done: ${(N.tasks||[]).filter(x=>x.done).length} of ${(N.tasks||[]).length}`].map(x=>`<li>${x}</li>`).join('');
- $('tally').style.display='flex';bell(196,.08);save()}
+ if(taken)$('tP').textContent='Being taken costs what you carry, a fifth of your remnants and your unbroken nights. When the bell rings, run to your house by the great fire (the lantern on its roof) and bar the door with E.';$('tally').style.display='flex';$('tGo').textContent='BEGIN NIGHT '+(S.night+1);bell(196,.08);save()}
 $('tGo').onclick=()=>{$('tally').style.display='none';N.pick={};N.rq=0;N.relT=0;setTimeout(makeTasks,50);P.hp=maxHp();S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;N.warnDoor=0;N.toldSafe=0;moveEffigy();
  posts.forEach((p,i)=>setTimeout(()=>{p.lit=true;p.f.visible=true;p.pool.visible=true;tone(600+i*15,.2,'sine',.02)},i*70));
  for(let k=0;k<25;k++)for(let zi=0;zi<ZONES.length;zi++)if(zoneOpen(zi))spawnItem(zi);
@@ -890,7 +892,7 @@ $('shopGrid').onclick=e=>{const b=e.target.closest('.item');if(!b||b.disabled||b
 
 // ================= MENU / SETTINGS =================
 function openMenu(){menuOpen=true;releaseMouse();$('menu').style.display='flex';syncSet()}
-function closeMenu(){menuOpen=false;$('menu').style.display='none';capture()}
+function closeMenu(){$("howP").style.display="none";menuOpen=false;$('menu').style.display='none';capture()}
 function syncSet(){const s=S.set;{const b=$('mNight'),sp=$('mNightS');if(N.phase==='work'){b.textContent='RING THE BELL';b.disabled=false;sp.textContent='Ends the work hours. The lanterns start going out.'}else if(N.phase==='tally'){b.disabled=true;sp.textContent=''}else if(safeInside()){b.textContent='SLEEP';b.disabled=false;sp.textContent='You are barred in. Sleep to end the night.'}else{b.textContent='SLEEP';b.disabled=true;sp.textContent='Get inside the house and bar the door first.'}}$('mFull').disabled=!!document.fullscreenElement;$('mWin').disabled=!document.fullscreenElement;$('sSens').value=s.sens;$('vSens').textContent=s.sens.toFixed(2);$('sFov').value=s.fov;$('vFov').textContent=s.fov;$('sVol').value=s.vol;$('vVol').textContent=Math.round(s.vol*100)+'%';$('sInv').checked=s.inv;$('sMus').value=s.mus;$('vMus').textContent=Math.round(s.mus*100)+'%';$('mute').textContent=s.mute?'MUTE':'SND'}
 $('sSens').oninput=e=>{S.set.sens=+e.target.value;syncSet();save()};
 $('sFov').oninput=e=>{S.set.fov=+e.target.value;resize();syncSet();save()};
@@ -995,7 +997,7 @@ function updPlayer(dt,t){
  else if(Math.abs(P.x)<2.2&&Math.abs(P.z-H.z1)<2)near='door';
  else{for(let i=1;i<ZONES.length;i++){if(zoneOpen(i))continue;const G=gates[i];if(Math.hypot(P.x-G.x,P.z-G.z)<3.4){near={gate:i};break}}
   if(!near)for(let bi=0;bi<basins.length;bi++)if(Math.hypot(P.x-basins[bi].x,P.z-basins[bi].z)<1.7){near={basin:bi};break}
-  if(!near)for(const ct of W.cots)if(Math.hypot(P.x-ct.rx,P.z-ct.rz)<1.4){near={rq:ct};break}
+  if(!near)for(const ct of W.cots)if(Math.hypot(P.x-ct.rx,P.z-ct.rz)<1.9){near={rq:ct};break}
   if(!near)for(const r of RELICS)if(!relHas(r)&&zoneOpen(r.zi)&&Math.hypot(P.x-r.x,P.z-r.z)<2.4){near={relic:r};break}
   if(!near)for(const cd of W.cdoors)if(Math.hypot(P.x-cd.x,P.z-cd.z)<1.6||Math.hypot(P.x-cd.x2,P.z-cd.z2)<1.1){near={cd};break}}
  const pr=$('prompt'),E=TOUCH?'TAP E':'E';
@@ -1003,7 +1005,7 @@ function updPlayer(dt,t){
  else if(near==='door'){pr.textContent=E+(W.doorOpen?(inHouse()?': BAR THE DOOR':': CLOSE THE DOOR'):': OPEN THE DOOR');pr.style.display='block'}
  else if(near==='nbell'){pr.textContent=N.phase==='work'?E+': RING THE BELL (END THE WORK HOURS)':'THE BELL HAS RUNG';pr.style.display='block'}
  else if(near&&near.basin!=null){const i=near.basin,fl=fireLv(),lo=i?FIRE[i-1][0]:0;pr.textContent=`OFFERING ${i+1} OF ${FIRE.length}: ${FIRE[i][1].toUpperCase()} · `+(fl>i?'FULL':fl===i?`${fmt(S.life-lo)} / ${fmt(FIRE[i][0]-lo)}`:'NOT YET');pr.style.display='block'}
- else if(near&&near.rq){pr.textContent=near.rq.night===S.night?'THE RELIQUARY IS EMPTY UNTIL TOMORROW NIGHT':E+': OPEN THE RELIQUARY';pr.style.display='block'}
+ else if(near&&near.rq){pr.textContent=near.rq.night===S.night?'THE CHEST IS EMPTY UNTIL TOMORROW NIGHT':E+': OPEN THE CHEST (A GAMBLE)';pr.style.display='block'}
  else if(near&&near.relic){const R=RELIC[near.relic.zi];pr.textContent=relAwake()?E+': TAKE THE '+R.one.toUpperCase():'THE '+R.one.toUpperCase()+' SLEEPS. IT WAKES WHEN THE LANTERNS GO OUT';pr.style.display='block'}
  else if(near&&near.cd){pr.textContent=E+(near.cd.open?': CLOSE THE DOOR':': OPEN THE DOOR');pr.style.display='block'}
  else if(near==='bed'){pr.textContent=N.phase==='work'?'THE BELL HAS NOT RUNG YET':safeInside()?E+': SLEEP (END THE NIGHT)':'BAR THE DOOR BEFORE YOU SLEEP';pr.style.display='block'}
@@ -1052,7 +1054,7 @@ function hud(){
  else if(N.phase==='dark'){$('clockBar').firstElementChild.style.width='0%';$('clockS').textContent='Only the house is safe. It is getting faster.'}
  if(P.chain>=2){$('streak').style.display='block';$('streakN').textContent=`STREAK ${P.chain}  x${streakMul().toFixed(2)}`;$('streak').querySelector('i').style.width=Math.max(0,P.ct/2.6*100)+'%'}else $('streak').style.display='none';
  {const gz=zoneAt(P.x,P.z);$('goal2').textContent=gz>0?`${RELIC[gz].many}: ${relN(gz)} of 3 taken. `+(relDone(gz)?RELIC[gz].all:relAwake()?'They are awake. Find their light.':'They wake when the lanterns go out.'):''}
- $('goal').textContent=S.won?'The effigy is ash. The moor is yours now.':P.heart?'Carry the heart to the great fire. It is coming.':ab(10)?"The effigy is open. Take its heart and give it to the fire.":`Goal: burn the wicker effigy. ${Math.min(fl,10)} of 10 bindings burned. Feed the fire to cut the rest.`;
+ $('goal').textContent=S.life<40&&!S.won?'Goal: pick up glints and carry them to the great fire in the middle of the village.':S.won?'The effigy is ash. The moor is yours now.':P.heart?'Carry the heart to the great fire. It is coming.':ab(10)?"The effigy is open. Take its heart and give it to the fire.":`Goal: burn the wicker effigy. ${Math.min(fl,10)} of 10 bindings burned. Feed the fire to cut the rest.`;
  if(safeInside()&&N.phase!=='work'&&N.phase!=='tally'&&near!=='bed'){const pr=$('prompt');if(pr.style.display==='none'){pr.textContent='SAFE. SLEEP IN THE BED (OR ESC) TO END THE NIGHT';pr.style.display='block'}}
  $('greed').style.display=night&&!safeInside()?'block':'none';$('greedN').textContent='GREED x'+N.greed.toFixed(2);
  $('oil').style.display=night?'block':'none';$('oil').querySelector('i').style.width=(P.oil/oilMax()*100)+'%';$('oilT').textContent=P.holding?'HOLDING':P.oil.toFixed(1)+'s';
@@ -1240,7 +1242,7 @@ function updJS(dt,t){if(!JS.on)return;JS.t+=dt;T.fear=1;const fx=-Math.sin(P.yaw
 function updCotSpook(){for(const ct of W.cots){const lx=(P.x-ct.x)*ct.c-(P.z-ct.z)*ct.sn,lz=(P.x-ct.x)*ct.sn+(P.z-ct.z)*ct.c;const inside=Math.abs(lx)<ct.w/2-.1&&Math.abs(lz)<ct.D/2-.1;
   if(inside&&ct.spookN!==S.night){ct.spookN=S.night;if(S.night>=2&&Math.random()<.2&&!peek.visible){const ax=-ct.w/2+.45,az=-ct.D/2+.45;const wx=ct.x+ax*ct.c+az*ct.sn,wz=ct.z-ax*ct.sn+az*ct.c;peek.position.set(wx,groundH(wx,wz)-1.6,wz);peek.rotation.y=Math.atan2(P.x-wx,P.z-wz);peek.visible=true;SP.peekT=9;SP.close=true}}}}
 function giggle(d){const v=.035*Math.max(.2,1-d/6);[0,1,2].forEach(i=>setTimeout(()=>tone(1500-i*180+Math.random()*60,.09,'triangle',v,.002,.75),i*80))}
-function renderCurios(){$('cuCount').textContent=Object.keys(S.cur||{}).length+' / '+CURIOS.length;$('cuGrid').innerHTML=CURIOS.map(c=>cu(c[0])?`<div class="cu"><b>${c[1]}</b><small>${c[2]}</small></div>`:`<div class="cu no"><b>???</b><small>Somewhere in a reliquary.</small></div>`).join('')}
+function renderCurios(){$('cuCount').textContent=Object.keys(S.cur||{}).length+' / '+CURIOS.length;$('cuGrid').innerHTML=CURIOS.map(c=>cu(c[0])?`<div class="cu"><b>${c[1]}</b><small>${c[2]}</small></div>`:`<div class="cu no"><b>???</b><small>Somewhere in a cottage chest.</small></div>`).join('')}
 $('mCur').onclick=()=>{renderCurios();$('curios').style.display='flex'};$('cuClose').onclick=()=>{$('curios').style.display='none'};
 
 // ================= v19: FIELD VIBES, HAUNTS, WARDS =================
@@ -1461,13 +1463,13 @@ const TASKS=[
  {id:'greed',f:()=>{const g=+(1.3+Math.min(1.2,S.night*.08)).toFixed(1);return{txt:'Reach greed x'+g.toFixed(1),goal:g,get:()=>N.bestGreed}}},
  {id:'field',ok:()=>Object.keys(S.keys).length>0,f:()=>{const op=[1,2,3,4].filter(i=>zoneOpen(i));const i=op[Math.floor(Math.random()*op.length)],g=10+op.length*5;return{txt:'Gather '+g+' glints in '+ZONES[i].n,goal:g,get:()=>(N.pick||{})[i]||0}}},
  {id:'moor',ok:()=>!Object.keys(S.keys).length,f:()=>({txt:'Gather 40 glints on the moor',goal:40,get:()=>(N.pick||{})[0]||0})},
- {id:'rq',f:()=>({txt:'Open 2 reliquaries in the cottages',goal:2,get:()=>N.rq||0})},
+ {id:'rq',f:()=>({txt:'Open 2 chests in the cottages',goal:2,get:()=>N.rq||0})},
  {id:'relic',ok:()=>RELICS.some(r=>zoneOpen(r.zi)&&!relHas(r)),f:()=>({txt:'Take a relic from a field after dark',goal:1,get:()=>N.relT||0})},
  {id:'late',f:()=>({txt:'Stay out until fewer than 8 lanterns burn',goal:1,get:()=>(N.phase==='out'||N.phase==='dark')&&!inHouse()&&posts.filter(p=>p.lit).length<8?1:0})},
  {id:'streak',f:()=>{const g=12+Math.min(28,S.night*2);return{txt:'Make a streak of '+g,goal:g,get:()=>P.bestChain||0}}}];
 function makeTasks(){const pool=TASKS.filter(t=>!t.ok||t.ok());const pick=[];while(pick.length<3&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}N.tasks=pick.map(t=>Object.assign({id:t.id,done:false},t.f()));N.taskNight=S.night}
 function updTasks(){if(!N.tasks||N.taskNight!==S.night)makeTasks();let done=0;for(const t of N.tasks){if(!t.done&&t.get()>=t.goal){t.done=true;const bn=2+Math.floor(S.night/3),rm=Math.max(30,S.life*.02);S.bones+=bn;S.bank+=rm;S.life+=rm;bumpBank();[523,659,784].forEach((f,k)=>setTimeout(()=>bell(f,.06),k*90));popCross('TASK DONE: +'+bn+' BONES, +'+fmt(rm),'#c8e8a0',20);msg('Ledger: '+t.txt+'.','Done. The Keeper pays in bones.',2600)}if(t.done)done++}
- const e=$('tasksL'),txt=N.tasks.map(t=>(t.done?'\u2713 ':'\u25CB ')+t.txt+(t.done?'':' ('+fmt(Math.min(t.goal,t.get()))+'/'+fmt(t.goal)+')')).join('\n');if(e.textContent!==txt){e.textContent=txt;e.style.whiteSpace='pre-line'}}
+ const e=$('tasksL'),txt='TONIGHT\'S LEDGER\n'+N.tasks.map(t=>(t.done?'\u2713 ':'\u25CB ')+t.txt+(t.done?'':' ('+fmt(Math.min(t.goal,t.get()))+'/'+fmt(t.goal)+')')).join('\n');if(e.textContent!==txt){e.textContent=txt;e.style.whiteSpace='pre-line'}}
 // the map in the house: it fills in where you have walked
 const MAPN=80,MAPW=320;S.seen=S.seen||'';let SEEN=new Uint8Array(MAPN*MAPN);try{for(let i=0;i<S.seen.length&&i<SEEN.length;i++)SEEN[i]=S.seen.charCodeAt(i)===49?1:0}catch(e){}
 function markSeen(){const cx=Math.floor((P.x+MAPW/2)/MAPW*MAPN),cz=Math.floor((P.z+MAPW/2)/MAPW*MAPN);let ch=false;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(a*a+b*b>5)continue;const x=cx+a,z=cz+b;if(x<0||z<0||x>=MAPN||z>=MAPN)continue;const i=z*MAPN+x;if(!SEEN[i]){SEEN[i]=1;ch=true}}if(ch&&Math.random()<.05)S.seen=Array.from(SEEN).join('')}
@@ -1488,7 +1490,7 @@ function drawMap(){const c=$('mapC'),x=c.getContext('2d'),Wd=c.width,sc=Wd/MAPW,
  {const [a,b]=toS(P.x,P.z);x.save();x.translate(a,b);x.rotate(-P.yaw);x.fillStyle='#fff';x.beginPath();x.moveTo(0,-7);x.lineTo(5,6);x.lineTo(-5,6);x.fill();x.restore()}
  let seenN=0;for(const v of SEEN)seenN+=v;$('mapS').textContent=Math.round(seenN/(MAPN*MAPN)*100*2.2)+'% WALKED';
  $('taskUL').innerHTML=(N.tasks||[]).map(t=>`<li style="color:${t.done?'#a8c890':'var(--ink)'}">${t.done?'\u2713':'\u25CB'} ${t.txt} <span style="color:var(--dim)">${t.done?'done':fmt(Math.min(t.goal,t.get()))+' / '+fmt(t.goal)}</span></li>`).join('')+'<li style="color:var(--dim);margin-top:8px">Each one pays bones and remnants when it is done.</li>';
- $('mapLegend').innerHTML='<span style="color:#ffa040">\u25CF</span> great fire &nbsp; <span style="color:#ff8030">\u25CF</span> brazier &nbsp; <span style="color:#a8c8ff">\u25CF</span> ward lamp<br><span style="color:#ff4030">\u25CF</span> relic you have seen &nbsp; <span style="color:#e8c870">\u25CF</span> cottage with a full reliquary'}
+ $('mapLegend').innerHTML='<span style="color:#ffa040">\u25CF</span> great fire &nbsp; <span style="color:#ff8030">\u25CF</span> brazier &nbsp; <span style="color:#a8c8ff">\u25CF</span> ward lamp<br><span style="color:#ff4030">\u25CF</span> relic you have seen &nbsp; <span style="color:#e8c870">\u25CF</span> cottage with a full chest'}
 // the straw children whisper as you pass
 const WHIS=["You smell like the fire.","We counted you while you slept.","Mother says the moor is hungry. Are you?","Don't look behind you. Too late.","I found a tooth. It isn't mine.","When the lanterns go out, can we borrow your shadow?","We're only straw. You're only warm.","The tall one asked about you. We said nothing. Mostly.","Carry me. My legs are full of crows.","Play with us after the bell.","Your bag is so heavy. Is it bones?","We buried a song. It's still singing.","Hold still. The roots like it when you hold still.","The Keeper used to be one of us.","Why do you have a face?","We gave the hound your name."];
 let whisT=4,whisHide=0;function updWhis(dt){whisT-=dt;whisHide-=dt;if(whisHide<=0)$('whis').style.opacity=0;if(whisT>0)return;for(const w of helpers){if(w.k!=='straw')continue;const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<3.2){whisT=9+Math.random()*10;whisHide=3.4;$('whis').textContent='"'+WHIS[Math.floor(Math.random()*WHIS.length)]+'"';$('whis').style.opacity=1;w.stareT=2.5;whisper();break}}}
@@ -1496,12 +1498,20 @@ $('mSnd').onclick=()=>{S.set.mute=!S.set.mute;if(master)master.gain.value=vol();
 // ================= v25: TIPS, ATMOSPHERE, DEV TOOLS =================
 S.tips=S.tips||{};
 const TIPS={
- glint:['GLINTS','Walk into the glowing glints to pick them up.'],
+ glint:['GLINTS','Walk into the glowing glints to pick them up, then carry them to the great fire in the middle of the village.'],
+ basin:['OFFERING BASINS','These light up by themselves as the fire grows, and each one wakes something new. You only need to feed the fire.'],
+ gold:['GOLDEN GLINT','Golden glints are worth far more than the plain ones. Grab it.'],
+ greed:['GREED','You are out after the bell. Everything you feed now is multiplied by greed, and it keeps climbing the longer you stay out. If you are taken, you lose it.'],
+ keeperN:['THE KEEPER','He sells upgrades. Press E near him. Remnants are what the fire pays you; bones are rarer.'],
+ ledger:['TONIGHT\'S LEDGER','Top left: three small tasks for tonight. Each one pays bones and remnants.'],
+ chest:['COTTAGES','Every cottage has a chest at the back. Open it once a night with E. It is a gamble.'],
+ streak:['STREAK','Grab glints one right after another and each is worth more. Stop for too long and it resets.'],
+ homeH:['YOUR HOUSE','Yours is the one by the great fire, with the lantern on its roof. In the dark, run to that light.'],
  feed:['THE FIRE','Carry them home and walk up to the great fire. It takes what you carry.'],
  full:['SATCHEL FULL','Feed the fire, then buy a deeper satchel from the Keeper.'],
  keeper:['THE KEEPER','You can afford something. The Keeper is in the house. Walk up to him and press E.'],
  run:['THE FIRE IS BIG ENOUGH','Hold SHIFT to run.'],
- bell:['THE BELL','The lanterns go out one by one. Bar the door with E, or stay out: the longer you stay, the more greed multiplies what you bring back.'],
+ bell:['THE BELL','The lanterns go out one by one. Run to your house by the great fire (the lantern on its roof) and bar the door with E. Or stay out for greed.'],
  house:['THE HOUSE','The map and tonight\'s ledger are on the table by the window. Ledger tasks pay bones and remnants.'],
  hearts:['HEARTS','Hunters wound you instead of taking you. Lose every heart and you are taken. They come back each night.'],
  field:['A NEW FIELD','Its hunter wakes at night. The Fields tab sells the thing that keeps it off.'],
@@ -1509,8 +1519,10 @@ const TIPS={
  unb:['UNBROKEN NIGHTS','Every night you are not taken makes everything you feed worth more. Getting taken resets it.']};
 const tipQ=[];let tipT=0;
 function tip(id){if(!started||S.tips[id]||!TIPS[id])return;S.tips[id]=1;tipQ.push(id)}
-function updTips(dt){if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').style.opacity=0;return}if(!tipQ.length||paused())return;const [a,b]=TIPS[tipQ.shift()];$('tip').innerHTML='<b>'+a+'</b>'+b;$('tip').style.opacity=1;tipT=b.length>90?9:6.5;tone(880,.3,'sine',.025)}
-function checkTips(){if(P.sack.length)tip('feed');if(P.sack.length>=sackCap())tip('full');if(S.bank>=12&&S.life>=12)tip('keeper');if(S.life>=40)tip('run');if(N.phase==='out'){tip('bell');if(helpers.length)tip('home')}if(inHouse())tip('house');if(S.night>=2&&N.phase==='work'&&N.t>4)tip('unb')}
+function updTips(dt){if(paused()&&tipT>0)$('tip').style.opacity=0;if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').style.opacity=0;return}if(!tipQ.length||paused())return;const [a,b]=TIPS[tipQ.shift()];$('tip').innerHTML='<b>'+a+'</b>'+b;$('tip').style.opacity=1;tipT=b.length>90?9:6.5;tone(880,.3,'sine',.025)}
+let tipScan=0;function checkTips(){if(Math.hypot(P.x-W.keeper.x,P.z-W.keeper.z)<4.5)tip('keeperN');if(N.phase!=='work'&&N.greed>1.05&&!inHouse())tip('greed');if(P.chain>=5)tip('streak');if(N.phase==='work'&&N.t>30)tip('ledger');if(N.t>8)tip('homeH');
+ tipScan-=1/30;if(tipScan<=0){tipScan=.4;for(let bi=0;bi<basins.length;bi++)if(Math.hypot(P.x-basins[bi].x,P.z-basins[bi].z)<3){tip('basin');break}for(const cd of W.cdoors)if(Math.hypot(P.x-cd.x,P.z-cd.z)<3){tip('chest');break}if(!S.tips.gold)for(const it of items)if(it.gold&&it.st===0&&Math.hypot(P.x-it.x,P.z-it.z)<9){tip('gold');break}}
+ if(P.sack.length)tip('feed');if(P.sack.length>=sackCap())tip('full');if(S.bank>=12&&S.life>=12)tip('keeper');if(S.life>=40)tip('run');if(N.phase==='out'){tip('bell');if(helpers.length)tip('home')}if(inHouse())tip('house');if(S.night>=2&&N.phase==='work'&&N.t>4)tip('unb')}
 // atmosphere: crows, ground fog, watchers on the horizon, far lightning
 const ATM={birds:[],fog:[],flash:0,flT:30,watch:null,wT:40};
 {const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,.55,0,.18,.5,.02,-.1],3));wg.computeVertexNormals();
@@ -1557,7 +1569,13 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
  if(k[0]==='t'&&k[1]==='p'){const i=+k[2];if(!i){P.x=0;P.z=-12.5}else{const q=fieldP(i,20,0);P.x=q[0];P.z=q[1]}}
  if(k==='save')save();if(k==='tips'){S.tips={}}
  renderShop&&shopOpen&&renderShop();devHTML()});
-function updV25(dt,t,live){document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+function updV25(dt,t,live){updHome(t);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+// ================= v26: HOME BEACON, HOW IT WORKS =================
+const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),V(0,5.6,0),.09,0x1a120c,5),stick(V(0,5.4,0),V(.7,5.4,0),.06,0x1a120c,4),box(.32,.42,.32,.7,5.05,0,0x2a2018)]),MAT);m.position.set(x,groundH(x,z),z);scene.add(m);addCol(x-.15,x+.15,z-.15,z+.15);
+ const y=groundH(x,z)+5.05;HOME.f=glowSprite(0xffc070,2.2,.95);HOME.f.position.set(x+.7,y,z);HOME.f.material.fog=false;scene.add(HOME.f);
+ HOME.h=glowSprite(0xff9a40,9,.22);HOME.h.position.set(x+.7,y,z);HOME.h.material.fog=false;scene.add(HOME.h);HOME.l=new THREE.PointLight(0xffb060,6,12,1.5);HOME.l.position.set(x+.7,y-.4,z);scene.add(HOME.l)}
+function updHome(t){const n=N.phase==='out'||N.phase==='dark';const k=.85+Math.sin(t*3)*.08+Math.random()*.04;HOME.f.material.opacity=.95*k;HOME.h.material.opacity=(n?.55:.16)*k;HOME.h.scale.setScalar(n?20:8);HOME.f.scale.setScalar(n?3.4:2.2);if(W.wins)for(const w of W.wins)w.material.color.setHex(n?0xffb050:0xc07830)}
+$('mHow').onclick=()=>{$('howP').style.display='flex'};$('howX').onclick=()=>{$('howP').style.display='none'};
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
