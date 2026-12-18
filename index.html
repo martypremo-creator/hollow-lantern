@@ -293,12 +293,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v28';
+const STORE='hollow-lantern-v29';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -711,6 +711,7 @@ function updHelpers(dt,t){
    if(w.tgt){tx=w.tgt.x;tz=w.tgt.z;if(Math.hypot(tx-w.x,tz-w.z)<.6){w.tgt.st=2;w.carry+=w.tgt.v;w.n++;w.tgt=null;if(w.n>=h.carry+lv('basket'))w.mode='home'}}
    else{tx=w.x+Math.sin(t+w.ph);tz=w.z+Math.cos(t+w.ph)}}
   else{const hb=wz&&brOn(wz)?W.braziers[wz]:null;tx=hb?hb.x:0;tz=hb?hb.z+1.4:2.6;if(Math.hypot(w.x-(hb?hb.x:0),w.z-(hb?hb.z:0))<3.2){const fv=feed(w.carry*cuMul('hair')*(1+.25*lv('hunger')),1);HR.acc+=fv;if(w.carry)flyToFire(w.x,w.z,hb?{x:hb.x,z:hb.z,y:groundH(hb.x,hb.z)+1.8}:null);w.carry=0;w.n=0;w.mode='seek'}}
+  if(zoneAt(w.x,w.z)===1){const inT=zoneAt(tx,tz)===1,gx_=inT?tx:0,gz_=inT?tz:-44.5;const wy=MZ.way(w.x,w.z,gx_,gz_);if(wy){tx=wy[0];tz=wy[1]}}
   const zx=zoneAt(w.x,w.z),tzi=zoneAt(tx,tz);if(zx!==tzi&&(zx>0||tzi>0)){let gi=(zx>0&&zx!==tzi)?zx:tzi>0?tzi:zx;if(gi<=0){let bd=1e9;for(let q=1;q<ZONES.length;q++){const [qx,qz]=ZONES[q].gate,dd=Math.hypot(w.x-qx*WALL_R,w.z-qz*WALL_R);if(dd<bd){bd=dd;gi=q}}}
    const [gx,gz]=ZONES[gi].gate,along=gx?w.x*gx:w.z*gz,perp=gx?w.z:w.x,out=tzi===gi;let wa;if(out)wa=(along<WALL_R-1&&Math.abs(perp)>.8)?WALL_R-4:WALL_R+5;else wa=(along>WALL_R+1&&Math.abs(perp)>.8)?WALL_R+5:WALL_R-5;tx=gx?gx*wa:0;tz=gx?0:gz*wa}
   const dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz)||1,sp=h.speed*(ch('flute')?1.3:1)*(1+.15*lv('feet'))*cuMul('clapper')*dt*(zx===3?.7:1);
@@ -1311,7 +1312,7 @@ function hBlocked(x,z,r=.45){for(const c of COL)if(c.on&&!c.low&&x>c.x0-r&&x<c.x
 function hClamp(h){const r=ZONES[h.i].rect;h.x=Math.max(r[0]+1,Math.min(r[1]-1,h.x));h.z=Math.max(r[2]+1,Math.min(r[3]-1,h.z))}
 function hRepel(h){const pts=[];for(const w of WARDS)if(w.zi===h.i&&wardLit(w))pts.push([w.x,w.z,WARD_R]);const b=W.braziers[h.i];if(b&&brOn(h.i))pts.push([b.x,b.z,5]);
  for(const [lx,lz,r] of pts){const dx=h.x-lx,dz=h.z-lz,d=Math.hypot(dx,dz)||1;if(d<r+.3){h.x=lx+dx/d*(r+.3);h.z=lz+dz/d*(r+.3);h.held=1}}}
-function hMove(h,tx,tz,sp,dt,ghost){const dx=tx-h.x,dz=tz-h.z,d=Math.hypot(dx,dz)||1,st=Math.min(d,sp*dt),nx=h.x+dx/d*st,nz=h.z+dz/d*st;
+function hMove(h,tx,tz,sp,dt,ghost){if(!ghost&&zoneAt(h.x,h.z)===1&&zoneAt(tx,tz)===1){const wy=MZ.way(h.x,h.z,tx,tz);if(wy){tx=wy[0];tz=wy[1]}}const dx=tx-h.x,dz=tz-h.z,d=Math.hypot(dx,dz)||1,st=Math.min(d,sp*dt),nx=h.x+dx/d*st,nz=h.z+dz/d*st;
  if(ghost||!hBlocked(nx,nz)){h.x=nx;h.z=nz;return}const ox=h.x,oz=h.z;if(!hBlocked(nx,h.z))h.x=nx;else if(!hBlocked(h.x,nz))h.z=nz;
  if(Math.hypot(h.x-ox,h.z-oz)<st*.3){h.side=h.side||(Math.random()<.5?1:-1);for(const k of [1.2,1.57,2.1]){const a=Math.atan2(dx,dz)+h.side*k,sx=h.x+Math.sin(a)*st,sz=h.z+Math.cos(a)*st;if(!hBlocked(sx,sz)){h.x=sx;h.z=sz;return}}h.side=-h.side}}
 function hSpawn(h){h.st='idle';h.hT=0;h.lx=undefined;const zi=h.i;for(let k=0;k<60;k++){const al=8+Math.random()*96,pp=-22+Math.random()*44,[x,z]=fieldP(zi,al,pp);const dd=Math.hypot(x-P.x,z-P.z);if(dd>26&&(dd<46||k>50)&&!hBlocked(x,z)){h.x=x;h.z=z;break}}h.on=true;h.y=h.i===2?-3.4:0;h.flee=0;h.gone=0;h.up=0;h.cd=3;h.ringT=10;h.g.visible=true}
@@ -1575,7 +1576,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
  if(k[0]==='t'&&k[1]==='p'){const i=+k[2];if(!i){P.x=0;P.z=-12.5}else{const q=fieldP(i,20,0);P.x=q[0];P.z=q[1]}}
  if(k==='save')save();if(k==='tips'){S.tips={}}
  renderShop&&shopOpen&&renderShop();devHTML()});
-function updV25(dt,t,live){updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+function updV25(dt,t,live){MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
 // ================= v26: HOME BEACON, HOW IT WORKS =================
 const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),V(0,5.6,0),.09,0x1a120c,5),stick(V(0,5.4,0),V(.7,5.4,0),.06,0x1a120c,4),box(.32,.42,.32,.7,5.05,0,0x2a2018)]),MAT);m.position.set(x,groundH(x,z),z);scene.add(m);addCol(x-.15,x+.15,z-.15,z+.15);
  const y=groundH(x,z)+5.05;HOME.f=glowSprite(0xffc070,2.2,.95);HOME.f.position.set(x+.7,y,z);HOME.f.material.fog=false;scene.add(HOME.f);
@@ -1605,6 +1606,43 @@ $('mExp').onclick=()=>{save();const c=enc(S);$('codeRow').style.display='flex';$
 $('mImp').onclick=()=>{$('codeRow').style.display='flex';$('saveCode').value='';$('saveCode').focus();$('mCodeS').textContent='Paste a save code below, then press Load this code.'};
 $('mImpGo').onclick=()=>{try{const o=dec($('saveCode').value);if(!o||!o.upg||o.life==null)throw 0;localStorage.setItem(STORE,JSON.stringify(o));$('mCodeS').textContent='Loaded. Restarting...';setTimeout(()=>location.reload(),400)}catch(e){$('mCodeS').textContent='That code did not work. Copy the whole thing and try again.'}};
 $('saveCode').addEventListener('keydown',e=>e.stopPropagation());
+// ================= v29: THE ROOT FIELD IS A BRIAR MAZE =================
+const MZ=(()=>{const RM=[[2,50,8],[50,80,5],[80,108,4]],NC=8,C0=-24,CW=6,cells=[],rb=[];let base=0;
+ RM.forEach(([a0,a1,n],r)=>{rb.push(base);for(let j=0;j<n;j++)for(let c=0;c<NC;c++)cells.push({r,j,c,a0:a0+(a1-a0)*j/n,a1:a0+(a1-a0)*(j+1)/n,p0:C0+c*CW,p1:C0+(c+1)*CW});base+=n*NC});
+ const N_=cells.length,idx=(r,j,c)=>rb[r]+j*NC+c,open=new Set(),key=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+ let sd=90210;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+ RM.forEach(([a0,a1,n],r)=>{const vis=new Set(),st=[idx(r,0,Math.floor(rnd()*NC))];vis.add(st[0]);
+  while(st.length){const cur=st[st.length-1],cc=cells[cur];const nb=[[0,1],[0,-1],[1,0],[-1,0]].map(([dj,dc])=>[cc.j+dj,cc.c+dc]).filter(([j,c])=>j>=0&&j<n&&c>=0&&c<NC).map(([j,c])=>idx(r,j,c)).filter(q=>!vis.has(q));
+   if(!nb.length){st.pop();continue}const q=nb[Math.floor(rnd()*nb.length)];open.add(key(cur,q));vis.add(q);st.push(q)}
+  const br=[.4,.22,.1][r];for(let j=0;j<n;j++)for(let c=0;c<NC;c++){const a=idx(r,j,c);if(c<NC-1&&rnd()<br)open.add(key(a,idx(r,j,c+1)));if(j<n-1&&rnd()<br)open.add(key(a,idx(r,j+1,c)))}});
+ for(let c=0;c<NC-1;c++)open.add(key(idx(0,0,c),idx(0,0,c+1)));
+ const links=[[idx(0,7,1),idx(1,0,1)],[idx(1,4,6),idx(2,0,6)]];
+ // walls: edges between neighbours in the same room that stay closed
+ const edges=[];for(const [r,[a0,a1,n]] of RM.entries())for(let j=0;j<n;j++)for(let c=0;c<NC;c++){const a=idx(r,j,c),A=cells[a];if(c<NC-1)edges.push({a,b:idx(r,j,c+1),v:true,p:A.p1,s0:A.a0,s1:A.a1});if(j<n-1)edges.push({a,b:idx(r,j+1,c),v:false,p:A.a1,s0:A.p0,s1:A.p1})}
+ // keep things you need reachable: no hedge right beside them
+ const keep=[[0,-44]];for(const r of RELICS)if(r.zi===1)keep.push([r.x,r.z]);for(const w of WARDS)if(w.zi===1)keep.push([w.x,w.z]);if(W.braziers[1])keep.push([W.braziers[1].x,W.braziers[1].z]);
+ const segD=(e,x,z)=>{const al=-z-42,pp=x;if(e.v){const t=Math.max(e.s0,Math.min(e.s1,al));return Math.hypot(pp-e.p,al-t)}const t=Math.max(e.s0,Math.min(e.s1,pp));return Math.hypot(al-e.p,pp-t)};
+ for(const e of edges)if(!open.has(key(e.a,e.b))&&keep.some(([x,z])=>segD(e,x,z)<2.4))open.add(key(e.a,e.b));
+ const adj=cells.map(()=>[]);for(const e of edges)if(open.has(key(e.a,e.b))){adj[e.a].push(e.b);adj[e.b].push(e.a)}for(const [a,b] of links){adj[a].push(b);adj[b].push(a)}
+ // next step from any cell toward any other
+ const nxt=new Int16Array(N_*N_).fill(-1);for(let b=0;b<N_;b++){const dist=new Int16Array(N_).fill(-1),q=[b];dist[b]=0;while(q.length){const u=q.shift();for(const v of adj[u])if(dist[v]<0){dist[v]=dist[u]+1;q.push(v)}}
+  for(let a=0;a<N_;a++){if(a===b||dist[a]<0)continue;for(const v of adj[a])if(dist[v]===dist[a]-1){nxt[a*N_+b]=v;break}}}
+ // build the hedges
+ const hg=[];let k=0;for(const e of edges){if(open.has(key(e.a,e.b)))continue;k++;const len=e.s1-e.s0+.9,mid=(e.s0+e.s1)/2;let cx,cz,wx,wz;if(e.v){cx=e.p;cz=-42-mid;wx=.9;wz=len}else{cx=mid;cz=-42-e.p;wx=len;wz=.9}
+  const y=groundH(cx,cz);hg.push(box(wx,3.6,wz,cx,y+1.2,cz,[0x1a2212,0x1e2614,0x221f12][k%3]));addCol(cx-wx/2,cx+wx/2,cz-wz/2,cz+wz/2);
+  for(let t=0;t<7;t++){const f=(t+.5)/7-.5,bx=cx+(e.v?0:f*len),bz=cz+(e.v?f*len:0),side=(t%2?1:-1)*.55,ox=e.v?side:0,oz=e.v?0:side;hg.push(stick(V(bx,y+1+hash(k*9+t)*2,bz),V(bx+ox*(1.4+hash(t+k)),y+1.6+hash(k+t*3)*2.2,bz+oz*(1.4+hash(t*7+k))),.035,0x3a2416,3,.01))}
+  for(let t=0;t<3;t++){const f=hash(k*5+t)-.5;hg.push(box(1.1+hash(t+k)*.8,.7,1.1,cx+(e.v?0:f*len),y+3+hash(k+t)*.4,cz+(e.v?f*len:0),0x182010,hash(k*3+t)*3))}}
+ scene.add(new THREE.Mesh(merge(hg),MAT));
+ // anything already lying inside a hedge moves somewhere free
+ for(const it of items)if(it.zi===1&&hitCol(it.x,it.z,.6)){const [x,z]=randIn(1);it.x=x;it.z=z;it.y=groundH(x,z)+.35}
+ function cellOf(x,z){const al=-z-42;const r=al<50?0:al<80?1:2,[a0,a1,n]=RM[r];const j=Math.max(0,Math.min(n-1,Math.floor((al-a0)/(a1-a0)*n))),c=Math.max(0,Math.min(NC-1,Math.floor((x-C0)/CW)));return idx(r,j,c)}
+ function way(x,z,tx,tz){const a=cellOf(x,z),b=cellOf(tx,tz);if(a===b)return null;const n=nxt[a*N_+b];if(n<0)return null;const A=cells[a],B=cells[n];let px,al;
+  if(A.r!==B.r){px=(B.p0+B.p1)/2;al=A.r<B.r?B.a0:A.a0}else if(A.j!==B.j){px=(A.p0+A.p1)/2;al=A.j<B.j?A.a1:A.a0}else{al=(A.a0+A.a1)/2;px=A.c<B.c?A.p1:A.p0}
+  const dz=-42-al;if(Math.hypot(x-px,z-dz)>1.4)return[px,dz];return[(B.p0+B.p1)/2,-42-(B.a0+B.a1)/2]}
+ // wisps: pale lights that drift in the maze and go out when you come close
+ const wisps=[];for(let q=0;q<14;q++){const c=cells[Math.floor(hash(q*11.3)*N_)];const sp=glowSprite(0x9ad8c0,1.1,.7);const x=(c.p0+c.p1)/2,z=-42-(c.a0+c.a1)/2;sp.position.set(x,groundH(x,z)+1.4,z);scene.add(sp);wisps.push({sp,x,z,ph:hash(q)*6,o:.7})}
+ function upd(dt,t){const on=zoneOpen(1);for(const w of wisps){w.sp.visible=on;if(!on)continue;const d=Math.hypot(P.x-w.x,P.z-w.z);const tg=d<5?0:(.45+.25*Math.sin(t*1.3+w.ph));w.o+=(tg-w.o)*Math.min(1,dt*3);w.sp.material.opacity=w.o;w.sp.position.x=w.x+Math.sin(t*.4+w.ph)*1.2;w.sp.position.y=groundH(w.x,w.z)+1.3+Math.sin(t*.9+w.ph)*.3;w.sp.position.z=w.z+Math.cos(t*.33+w.ph)*1.2}}
+ return{way,cellOf,cells,adj,upd,walls:k}})();
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
@@ -1623,7 +1661,7 @@ function frame(now){
 }
 initItems();syncWorld();sackUI();syncSet();moveEffigy();offline();
 requestAnimationFrame(frame);
-window.__hl={DEV,ATM,tip,DR,tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
+window.__hl={DEV,ATM,tip,DR,MZ,tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
 }
 </script>
 </body>
