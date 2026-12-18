@@ -39,8 +39,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #streak{left:calc(50% + 60px);top:calc(50% - 12px);display:none;width:240px;white-space:nowrap}
 #streakN{font:700 18px Silkscreen,monospace;color:#ffd690}
 #streak .bar{height:4px;background:#0008;margin-top:3px}#streak .bar i{display:block;height:100%;background:var(--amber)}
-#ftally{right:28px;top:40%;width:250px;font:700 14px Silkscreen,monospace;opacity:0;transition:opacity .5s;background:#0b0a0ccc;border:1px solid var(--line);padding:10px 14px}
-#ftally .l{display:flex;justify-content:space-between;line-height:1.8}#ftally .m b{color:#9fd0ff}#ftally .r b{color:#ff9a7a}
+#ftally{right:28px;top:40%;min-width:250px;max-width:340px;white-space:nowrap;overflow:hidden;font:700 14px Silkscreen,monospace;opacity:0;transition:opacity .5s;background:#0b0a0ccc;border:1px solid var(--line);padding:10px 14px}
+#ftally .l{display:flex;justify-content:space-between;gap:14px;line-height:1.8}#ftally .m b{color:#9fd0ff}#ftally .r b{color:#ff9a7a}
 #ftally .t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-size:18px;color:#ffd690}#ftally.fin .t b{animation:pop2 .4s}
 @keyframes pop2{0%{transform:scale(1.8)}100%{transform:scale(1)}}
  #vhs{position:fixed;right:26px;bottom:26px;text-align:right;z-index:5;pointer-events:none;font:700 18px/1.3 "Courier New",monospace;color:#f4f0e6;text-shadow:2px 0 #ff2a5a88,-2px 0 #2affea66;display:none;opacity:.8}
@@ -178,7 +178,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
 <div id="bcast"></div>
 <div id="redflash"></div>
 <div id="bellX">!</div>
-<div id="reels"><div class="rbox"><div class="rt">THE RELIQUARY</div><div class="rr"><span></span><span></span><span></span></div><div class="rs" id="rsTxt"></div></div></div>
+<div id="reels"><div class="rbox"><div class="rt">THE CHEST</div><div class="rr"><span></span><span></span><span></span></div><div class="rs" id="rsTxt"></div></div></div>
 <div class="panel" id="curios"><div class="box"><header><h2>Curios</h2><span class="cash" id="cuCount"></span><button class="close" id="cuClose">CLOSE</button></header><div class="kq">Things the moor kept. Each one you find changes you a little, for good.</div><div class="grid" id="cuGrid"></div></div></div>
 <div id="fullglow"></div>
 <div class="panel" id="mapP"><div class="box" style="max-width:980px;width:96vw"><header><h2>The map and the ledger</h2><span class="cash" id="mapS"></span><button class="close" id="mapClose">CLOSE</button></header><div style="display:flex;gap:18px;padding:14px 18px;flex-wrap:wrap"><canvas id="mapC" width="560" height="560" style="width:min(560px,60vh);height:min(560px,60vh);background:#1c1610;border:1px solid #3a2f22"></canvas><div style="flex:1;min-width:240px"><h3 style="font:400 22px 'IM Fell English',serif;margin:0 0 8px">Tonight's ledger</h3><ul id="taskUL" style="list-style:none;padding:0;margin:0;line-height:1.5"></ul><p style="color:var(--dim);font:italic 14px 'IM Fell English',serif;margin-top:16px">The map fills in where you have walked. It stays in the house.</p><div id="mapLegend" style="font-size:13px;color:var(--dim);line-height:1.7"></div></div></div></div></div>
@@ -206,7 +206,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
   <p class="hint">CLICK ANYWHERE FOR SOUND &nbsp;·&nbsp; W A S D &nbsp;·&nbsp; MOUSE &nbsp;·&nbsp; ESC FOR EVERYTHING ELSE</p>
 </div></div>
 <div id="tip"></div>
-<div class="panel" id="howP" style="z-index:30"><div class="box"><header><h2>How it works</h2><button class="close" id="howX">BACK</button></header><div class="how"><div><b>The great fire</b><span>The fire in the middle of the village. Feed it glints. It pays you remnants and grows. Feed it to 5M and the wicker effigy burns.</span></div><div><b>Glints</b><span>The glowing bits on the ground. Walk into them. Golden ones are worth far more.</span></div><div><b>Satchel</b><span>What you can carry (bottom left). When it is full, go feed the fire. The Keeper sells a deeper one.</span></div><div><b>Remnants</b><span>What the fire pays you (top right). Spend them with the Keeper.</span></div><div><b>Bones</b><span>Rarer. Found on the ground, in relics and in the ledger. They buy bone charms, which you keep.</span></div><div><b>The Keeper</b><span>The robed figure in your house. Press E near him to buy tools, helpers, bone charms and field keys.</span></div><div><b>Your house</b><span>The one by the great fire, with the lantern on its roof. Inside, press E at the door to bar it. Then sleep in the bed to end the night.</span></div><div><b>The bell</b><span>The tape counter (bottom right) counts up. At 03:00 the Keeper rings the bell and the lanterns go out one by one.</span></div><div><b>Greed</b><span>If you stay out after the bell, everything you feed is multiplied by greed. It climbs the longer you stay out, faster in full dark. Taken? It is gone.</span></div><div><b>Streak</b><span>Pick glints up one right after another and each is worth more. Pause too long and it resets.</span></div><div><b>Being taken</b><span>The tall thing takes you outright. You lose what you carry, a fifth of your remnants, a helper, and your unbroken nights.</span></div><div><b>Hearts</b><span>Top left. Field hunters wound you instead of taking you. Lose them all and you are taken. They come back each night.</span></div><div><b>Unbroken nights</b><span>Every night you are not taken makes everything you feed worth 10% more, and it stacks.</span></div><div><b>Helpers</b><span>Straw children, scarecrows and wicker men gather for you. Send them to fields in the Helpers tab. They go inside when the bell rings.</span></div><div><b>Offering basins</b><span>They light by themselves as the fire grows. Each one wakes something new.</span></div><div><b>Cottage chests</b><span>Each cottage has a chest at the back. Open it once a night. It is a gamble.</span></div><div><b>Fields</b><span>Bought with keys in the Fields tab. Each has three rooms (deeper pays more) and its own hunter at night, with its own counter.</span></div><div><b>Tonight's ledger</b><span>Three small tasks each night (top left). Each pays bones and remnants. The map by the window shows where you have walked.</span></div><div><b>Curios</b><span>Trinkets from the chests. Press Tab to see what you have.</span></div></div></div></div>
+<div class="panel" id="howP" style="z-index:30"><div class="box"><header><h2>How it works</h2><button class="close" id="howX">BACK</button></header><div class="how"><div><b>The great fire</b><span>The fire in the middle of the village. Feed it glints. It pays you remnants and grows. Feed it to 5M and the wicker effigy burns.</span></div><div><b>Glints</b><span>The glowing bits on the ground. Walk into them. Golden ones are worth far more.</span></div><div><b>Satchel</b><span>What you can carry (bottom left). When it is full, go feed the fire. The Keeper sells a deeper one.</span></div><div><b>Remnants</b><span>What the fire pays you (top right). Spend them with the Keeper.</span></div><div><b>Bones</b><span>Rarer. Found on the ground, in relics and in the ledger. They buy bone charms, which you keep.</span></div><div><b>The Keeper</b><span>The robed figure in your house. Press E near him to buy tools, helpers, bone charms and field keys.</span></div><div><b>Your house</b><span>The one by the great fire, with the lantern on its roof. Inside, press E at the door to bar it. Then sleep in the bed to end the night.</span></div><div><b>The bell</b><span>The tape counter (bottom right) counts up. At 03:00 the Keeper rings the bell and the lanterns go out one by one.</span></div><div><b>Greed</b><span>If you stay out after the bell, everything you feed is multiplied by greed. It climbs the longer you stay out, faster in full dark. Taken? It is gone.</span></div><div><b>Streak</b><span>Pick glints up one right after another and each is worth more. Pause too long and it resets.</span></div><div><b>Being taken</b><span>The tall thing takes you outright. You lose what you carry, a fifth of your remnants, a helper, and your unbroken nights.</span></div><div><b>Hearts</b><span>Top left. Field hunters wound you instead of taking you. Lose them all and you are taken. They come back each night.</span></div><div><b>Unbroken nights</b><span>Every night you are not taken makes everything you feed worth 10% more, and it stacks.</span></div><div><b>Helpers</b><span>Straw children, scarecrows and wicker men gather for you. Send them to fields in the Helpers tab. They go inside when the bell rings.</span></div><div><b>Offering basins</b><span>They light by themselves as the fire grows. Each one wakes something new.</span></div><div><b>Cottage chests</b><span>Each cottage has a chest at the back. Open it once a night. It is a gamble: three skulls cost you a heart and bring a curse. An opened chest stands open and dark until the next night.</span></div><div><b>Fields</b><span>Bought with keys in the Fields tab. Each has three rooms (deeper pays more) and its own hunter at night, with its own counter.</span></div><div><b>Tonight's ledger</b><span>Three small tasks each night (top left). Each pays bones and remnants. The map by the window shows where you have walked.</span></div><div><b>Curios</b><span>Trinkets from the chests. Press Tab to see what you have.</span></div></div></div></div>
 <div id="dev"></div>
 
 <div class="panel" id="shop"><div class="box">
@@ -295,12 +295,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v32';
+const STORE='hollow-lantern-v33';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v31')||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v32')||localStorage.getItem('hollow-lantern-v31')||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -561,7 +561,7 @@ const W={};
    box(.5,rh+1.2,.5,w*.32,h+rh*.5+.3,-.6,0x3a342e),box(.6,.12,.6,w*.32,h+rh+.9,-.6,0x2a2520),
    box(.12,h,.14,-w/2,h/2,D/2+.02,tb),box(.12,h,.14,w/2,h/2,D/2+.02,tb),box(w,.12,.14,0,h-.06,D/2+.02,tb),box(dw*2+.3,.14,.18,dx,2.09,D/2+.04,tb),box(.14,2.1,.18,dx-dw-.07,1.05,D/2+.04,tb),box(.14,2.1,.18,dx+dw+.07,1.05,D/2+.04,tb),
    box(.18,.55,.05,w*.28-.38,h*.55,D/2+.12,0x2a2018),box(.18,.55,.05,w*.28+.38,h*.55,D/2+.12,0x2a2018),
-   box(.8,.45,.5,w*.18,.23,-D/2+.4,0x3a2416),box(.84,.1,.54,w*.18,.5,-D/2+.4,0x2a180e),box(.86,.03,.56,w*.18,.44,-D/2+.4,0xd8a040),
+   box(.8,.45,.5,w*.18,.23,-D/2+.4,0x3a2416),box(.86,.03,.56,w*.18,.44,-D/2+.4,0xd8a040),
    box(.4,.45,.4,-w*.3,.23,-D*.1,0x2a1c12),box(1.2,.05,.25,-w*.2,1.5,-D/2+.25,0x2a1c12),box(.18,.25,.18,-w*.3,1.65,-D/2+.25,0x5a4a3a),box(.14,.2,.14,-w*.1,1.62,-D/2+.25,0x4a5a4a)];
   const g=merge(parts);g.rotateY(r);g.translate(x,y,z);cot.push(g);
   colL(-w/2-.1,w/2+.1,-D/2-.1,-D/2+.1);colL(-w/2-.1,-w/2+.1,-D/2,D/2);colL(w/2-.1,w/2+.1,-D/2,D/2);colL(-w/2-.1,dx-dw,D/2-.1,D/2+.1);colL(dx+dw,w/2+.1,D/2-.1,D/2+.1);
@@ -572,7 +572,9 @@ const W={};
   const dcol=colL(dx-dw,dx+dw,D/2-.1,D/2+.1);
   const [ox,oz]=L(dx,D/2+.9),[inx,inz]=L(dx,D/2-.7),[cx0,cz0]=L(0,0);
   W.cdoors.push({g:dg,r,x:ox,z:oz,x2:inx,z2:inz,a:0,open:false,col:dcol});
-  W.cots.push({x,z,r,w,D,c,sn,rx,rz,rg,cx:cx0,cz:cz0,night:0,spookN:0});
+  const lidO=new THREE.Group();lidO.position.set(x,y,z);lidO.rotation.y=r;const lid=new THREE.Group();lid.position.set(w*.18,.45,-D/2+.4-.27);lidO.add(lid);lid.add(new THREE.Mesh(merge([box(.84,.1,.54,0,.05,.27,0x2a180e),box(.86,.03,.12,0,.05,.5,0xd8a040)]),MAT));scene.add(lidO);
+  const [ex,ez]=L(w*.18,-D/2+.4);const dark=new THREE.Mesh(box(.7,.02,.4,0,0,0,0x050403),MAT);dark.position.set(ex,y+.46,ez);dark.rotation.y=r;dark.visible=false;scene.add(dark);
+  W.cots.push({x,z,r,w,D,c,sn,rx,rz,rg,cx:cx0,cz:cz0,night:0,spookN:0,lid,dark,la:0,idx:W.cots.length});
   const [wx,wz]=L(w*.28,D/2+.12);const win=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({color:0x1a1008}));win.position.set(wx,y+h*.55,wz);win.rotation.y=r;scene.add(win);W.windows.push(win)});
  scene.add(new THREE.Mesh(merge(cot),MAT));
  // trees
@@ -855,7 +857,7 @@ $('tGo').onclick=()=>{$('tally').style.display='none';N.pick={};N.rq=0;N.relT=0;
 // ================= FEEDING THE FIRE =================
 let lastFire=fireLv();
 const FT={on:false,base:0,n:0,full:1,g:1,tot:0,hideT:0};
-function ftUI(fin){if(!FT.n&&!fin)return;const fm=feedMul(),tot=FT.base*FT.full*FT.g*fm;let h=`<div class='l'><span>${FT.n} GLINTS</span><b>${fmt(FT.base)}</b></div>`;if(FT.full>1)h+=`<div class='l m'><span>FULL SATCHEL</span><b>x${FT.full.toFixed(1)}</b></div>`;if(FT.g>1.001)h+=`<div class='l m r'><span>GREED</span><b>x${FT.g<100?FT.g.toFixed(2):fmt(FT.g)}</b></div>`;if(fm>1)h+=`<div class='l m'><span>THE FIRE</span><b>x${fm<100?fm.toFixed(2):fmt(fm)}</b></div>`;h+=`<div class='l t'><span>FED</span><b>${fmt(tot)}</b></div>`;const e=$('ftally');e.innerHTML=h;e.style.opacity=1;e.classList.toggle('fin',!!fin)}
+function ftUI(fin){if(!FT.n&&!fin)return;const fm=feedMul(),tot=FT.base*FT.full*FT.g*fm;let h=`<div class='l'><span>${FT.n} GLINTS</span><b>${fmt(FT.base)}</b></div>`;if(FT.full>1)h+=`<div class='l m'><span>FULL SATCHEL</span><b>${mx(FT.full)}</b></div>`;if(FT.g>1.001)h+=`<div class='l m r'><span>GREED</span><b>${mx(FT.g)}</b></div>`;if(fm>1.001)h+=`<div class='l m'><span>THE FIRE</span><b>${mx(fm)}</b></div>`;h+=`<div class='l t'><span>FED</span><b>${fmt(tot)}</b></div>`;const e=$('ftally');e.innerHTML=h;e.style.opacity=1;e.classList.toggle('fin',!!fin)}
 function ftDone(){if(!FT.n){FT.on=false;return}ftUI(true);bell(392,.05);clearTimeout(FT.hideT);FT.hideT=setTimeout(()=>{$('ftally').style.opacity=0;FT.on=false},2600)}
 function feed(v,greed=1){if(v<=0)return 0;const val=v*feedMul()*greed;S.bank+=val;S.life+=val;N.haul+=val;bumpBank();W.fireKick=1;
  const nl=fireLv();if(nl>lastFire){for(let i=lastFire;i<nl;i++)setTimeout(()=>fireReward(i),600+(i-lastFire)*2600);lastFire=nl}return val}
@@ -1231,13 +1233,13 @@ const CURIOS=[['tooth','A milk tooth','Every glint you pick up is worth 10% more
  ['hair','A lock of red hair','Helpers bring back 15% more.'],['watch','A stopped pocket watch','The lanterns go out a little slower.'],['letter','A sealed letter','Helpers do more while you are away.']];
 const cu=k=>!!(S.cur&&S.cur[k]);const cuMul=k=>cu(k)?({tooth:1.1,soldier:1.1,hair:1.15,clapper:1.1,eye:1.15}[k]||1):1;
 let reelOpen=false;const SYM={G:['\u25C6','#ffd27a'],B:['\u2715','#e8e2d0'],C:['\u2726','#9fe0a0'],S:['\u2620','#ff5a4a']};
-function openReliquary(ct){if(ct.night===S.night){thud(.05,400,.15);msg('Empty.','It fills again tomorrow night.',1800);return}N.rq=(N.rq||0)+1;ct.night=S.night;ct.rg.material.opacity=.05;
+function openReliquary(ct){if(ct.night===S.night){thud(.05,400,.15);msg('Empty.','It fills again tomorrow night.',1800);return}N.rq=(N.rq||0)+1;ct.night=S.night;S.cOpen=S.cOpen||[];S.cOpen[ct.idx]=S.night;creak();
  const fl=fireLv(),V=10*Math.pow(1+fl,1.6),r=Math.random(),missing=CURIOS.filter(c=>!cu(c[0]));let res,out,txt;
  if(r<.12){res='GGG';out={g:V*6};txt='THREE GLINTS'}else if(r<.47){res=shuffle2('GG','BCS');out={g:V*1.5};txt='TWO GLINTS'}
  else if(r<.62){const three=Math.random()<.25;res=three?'BBB':shuffle2('BB','GCS');out={b:three?6:2+Math.floor(Math.random()*3)};txt=three?'THREE BONES':'BONES'}
  else if(r<.74&&missing.length){res='CCC';out={c:missing[Math.floor(Math.random()*missing.length)]};txt='A CURIO'}
  else if(r<.86){res=Math.random()<.5?'CCS':'GGS';out={g:V*.4};txt='SO CLOSE'}
- else if(r<.93){res='GBC';out={g:V*.6};txt='SCRAPS'}else{res='SSS';out={scare:1};txt=''}
+ else if(r<.93){res='GBC';out={g:V*.6};txt='SCRAPS'}else{res='SSS';out={scare:1};txt='THREE SKULLS'}
  reelOpen=true;$('reels').style.display='flex';$('rsTxt').textContent='';const sp=[...document.querySelectorAll('#reels .rr span')];sp.forEach(e=>e.classList.remove('hit'));
  const keys='GBCS';let k=0;const stops=[700,1300,res[0]===res[1]?2600:1900];const t0=performance.now();
  const iv=setInterval(()=>{const el=performance.now()-t0;k++;sp.forEach((e,i)=>{if(el<stops[i]){const c=SYM[keys[(k+i*2)%4]];e.textContent=c[0];e.style.color=c[1]}else if(!e.dataset.done){e.dataset.done=1;const c=SYM[res[i]];e.textContent=c[0];e.style.color=c[1];thud(.12,600,.12);tone(300+i*120,.15,'square',.03)}});
@@ -1249,7 +1251,7 @@ function shuffle2(pair,others){const o=others[Math.floor(Math.random()*others.le
 function finishReel(res,out,txt,ct){const sp=[...document.querySelectorAll('#reels .rr span')];
  if(res[0]===res[1])sp[0].classList.add('hit'),sp[1].classList.add('hit');if(res[1]===res[2]&&res[0]===res[1])sp[2].classList.add('hit');
  $('rsTxt').textContent=txt;
- if(out.scare){setTimeout(()=>{$('reels').style.display='none';reelOpen=false;jumpScare()},350);return}
+ if(out.scare){$('rsTxt').style.color='#ff5a4a';setTimeout(()=>{$('reels').style.display='none';$('rsTxt').style.color='';reelOpen=false;jumpScare();setTimeout(()=>chestBite(ct),1500)},350);save();return}
  if(out.g){const n=Math.min(14,6+Math.floor(out.g/(10*Math.pow(1+fireLv(),1.6))));for(let k=0;k<n;k++){const a=Math.random()*6.28,rr=.5+Math.random()*1.1,x=ct.cx+Math.cos(a)*rr,z=ct.cz+Math.sin(a)*rr;if(hitCol(x,z,.2))continue;items.push({x,z,y:groundH(x,z)+.35,zi:0,kind:'glint',gold:res==='GGG',v:out.g/n,st:0,ph:Math.random()*7,res:null})}
   if(res==='GGG'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>bell(f,.07),i*110));W.shake=.3}else[440,554,659].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sine',.05),i*80))}
  if(out.b){S.bones+=out.b;tone(300,.4,'triangle',.06,.005,1.6);popCross('+'+out.b+' BONES','#e8e2d0',22)}
@@ -1531,7 +1533,7 @@ const TIPS={
  greed:['GREED','You are out after the bell. Everything you feed now is multiplied by greed, and it keeps climbing the longer you stay out. If you are taken, you lose it.'],
  keeperN:['THE KEEPER','He sells upgrades. Press E near him. Remnants are what the fire pays you; bones are rarer.'],
  ledger:['TONIGHT\'S LEDGER','Top left: three small tasks for tonight. Each one pays bones and remnants.'],
- chest:['COTTAGES','Every cottage has a chest at the back. Open it once a night with E. It is a gamble.'],
+ chest:['COTTAGES','Every cottage has a chest at the back. Open it once a night with E. It is a gamble, and three skulls bite.'],
  streak:['STREAK','Grab glints one right after another and each is worth more. Stop for too long and it resets.'],
  homeH:['YOUR HOUSE','Yours is the one by the great fire, with the lantern on its roof. In the dark, run to that light.'],
  feed:['THE FIRE','Carry them home and walk up to the great fire. It takes what you carry.'],
@@ -1596,7 +1598,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
  if(k[0]==='t'&&k[1]==='p'){const i=+k[2];if(!i){P.x=0;P.z=-12.5}else{const q=fieldP(i,20,0);P.x=q[0];P.z=q[1]}}
  if(k==='save')save();if(k==='tips'){S.tips={}}
  renderShop&&shopOpen&&renderShop();devHTML()});
-function updV25(dt,t,live){if(live&&started)updStam(dt);if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+function updV25(dt,t,live){updChests(dt);if(live&&started)updStam(dt);if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
 // ================= v26: HOME BEACON, HOW IT WORKS =================
 const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),V(0,5.6,0),.09,0x1a120c,5),stick(V(0,5.4,0),V(.7,5.4,0),.06,0x1a120c,4),box(.32,.42,.32,.7,5.05,0,0x2a2018)]),MAT);m.position.set(x,groundH(x,z),z);scene.add(m);addCol(x-.15,x+.15,z-.15,z+.15);
  const y=groundH(x,z)+5.05;HOME.f=glowSprite(0xffc070,2.2,.95);HOME.f.position.set(x+.7,y,z);HOME.f.material.fog=false;scene.add(HOME.f);
@@ -1695,6 +1697,20 @@ function gasp(){const a=ac();if(!a)return;const s=a.createBufferSource();s.buffe
 let gaspT=0;function updStam(dt){P.stamR=Math.max(0,(P.stamR||0)-dt);if(P.stamR<=0)P.stam=Math.min(1,P.stam+dt/(P.winded?5:3.2));if(P.winded){gaspT-=dt;if(gaspT<=0){gaspT=.75;gasp()}if(P.stam>=.35){P.winded=false}}
  const b=$('stamB');b.firstElementChild.style.width=(P.stam*100)+'%';b.classList.toggle('w',P.winded);b.style.opacity=!ab(0)?0:P.stam>=1&&!P.winded?.25:1;if(P.winded)postMat.uniforms.desat&&(postMat.uniforms.desat.value=Math.max(postMat.uniforms.desat.value||0,.35));if(ab(0)&&P.stam<.5)tip('stam')}
 TIPS.stam=['STAMINA','The bar under your hearts. Run too long and you are winded: no running until you catch your breath. Strong lungs (Tools) lets you run longer.'];
+// v33: chest curses + clearly opened chests
+function mx(v){v=+v||1;return 'x'+(v<10?v.toFixed(2):v<100?v.toFixed(1):fmt(v))}
+function creak(){tone(140,.5,'sawtooth',.025,.01,.6);setTimeout(()=>tone(95,.35,'sawtooth',.02,.01,.5),180)}
+function chestBite(ct){if(caughtT)return;const lines=[];
+ if(P.hp>1){P.hp--;P.iv=1.6;tip('hearts');heartsUI();lines.push('It bit you. '+P.hp+(P.hp>1?' hearts left.':' heart left.'))}
+ const curses=[];if(N.phase==='work'&&workLen()-N.t>40)curses.push('bell');if(N.phase!=='work'&&N.phase!=='tally')curses.push('oil');if(P.sack.some(x=>x.v>0))curses.push('spill');curses.push('bones');
+ const c=curses[Math.floor(Math.random()*curses.length)];
+ if(c==='bell'){N.t=Math.min(workLen()-26,N.t+40);lines.push('The night comes sooner.');bell(98,.1)}
+ else if(c==='oil'){P.oil=Math.max(.5,P.oil*.4);lines.push('Your lantern gutters.')}
+ else if(c==='spill'){const n=Math.max(2,Math.ceil(P.sack.filter(x=>x.v>0).length/2));verDrop(n);lines.push('Your satchel spills.')}
+ else{const b=Math.min(S.bones,3);S.bones-=b;lines.push(b?'It kept '+b+' of your bones.':'It found nothing to take.')}
+ if(P.hp<=1&&lines.length===1&&!lines[0].startsWith('It bit'))lines.unshift('It would have bitten you.');
+ msg('THE CHEST BITES',lines.join(' '),4200);W.shake=.4;thud(.15,120,.5);save()}
+function updChests(dt){const co=S.cOpen||[];for(const ct of W.cots){if(co[ct.idx]===S.night)ct.night=S.night;const op=ct.night===S.night;const tg=op?-1.45:0;ct.la+=(tg-ct.la)*Math.min(1,dt*(op?5:2));ct.lid.rotation.x=ct.la;ct.rg.visible=!op;ct.rg.material.opacity=.55;ct.dark.visible=op&&ct.la<-.3}}
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
