@@ -137,7 +137,8 @@ body.title .hud,body.title #vhs{opacity:0!important}
 .item.mini{min-height:0;padding:9px 10px;gap:3px}.item.mini b{font-size:14px}.item.mini small{font-size:12px}
 .wo{display:grid;grid-template-columns:1fr 40px 40px 40px;gap:6px;align-items:center;font-size:14px}.wo b{text-align:center;font:700 14px Silkscreen,monospace}
 .item.wob{min-height:32px;padding:0;display:flex;align-items:center;justify-content:center;font:700 16px Silkscreen,monospace}
-.set{padding:16px 22px;display:grid;gap:14px}
+.set{padding:16px 22px;display:grid;gap:14px;overflow:auto;min-height:0}
+#menu .keys{grid-template-columns:repeat(4,auto);margin:6px 0}
 .set label{display:grid;grid-template-columns:180px 1fr 60px;align-items:center;gap:12px;font-size:14px}
 .set input[type=range]{width:100%;accent-color:var(--amber)}
 .set .v{font:700 12px Silkscreen,monospace;color:var(--amber);text-align:right}
@@ -226,8 +227,11 @@ body.title .hud,body.title #vhs{opacity:0!important}
     <div class="row"><span style="color:var(--dim);font:700 12px Silkscreen,monospace">DISPLAY</span><button id="mFull">FULL SCREEN</button><button id="mWin">WINDOWED</button></div>
     <div class="row"><button id="mHow" style="border-color:var(--amber);color:var(--amber)">HOW IT WORKS</button><button id="mCur">CURIOS (TAB)</button><button id="mSnd">SOUND ON/OFF</button></div>
     <div class="row"><button id="mNight">RING THE BELL</button><span id="mNightS" style="color:var(--dim);font-size:13px"></span></div>
-    <div class="row"><button id="mSave">SAVE NOW</button><button id="mQuit">SAVE AND QUIT</button><span id="mSaveS" style="color:var(--dim);font-size:13px">Your game also saves itself every few seconds. Save and quit takes you back to the title.</span></div>
-    <div class="row"><button class="main" id="resume">RESUME</button><button id="wipe">START OVER</button></div>
+    <div class="row" style="order:-2"><button id="mSave">SAVE NOW</button><button id="mQuit">SAVE, BACK TO TITLE</button><span id="mSaveS" style="color:var(--dim);font-size:13px">The game also saves itself every few seconds.</span></div>
+    <div class="row" style="order:-1"><button id="mExp">COPY SAVE CODE</button><button id="mImp">LOAD A SAVE CODE</button><span id="mCodeS" style="color:var(--dim);font-size:13px">Carry your game to a new version: copy here, load there.</span></div>
+    <div class="row" id="codeRow" style="display:none;order:-1"><textarea id="saveCode" spellcheck="false" style="flex:1;min-width:260px;height:54px;background:#120e0a;color:#e8dcc0;border:1px solid #5a4030;font:11px monospace"></textarea><button id="mImpGo">LOAD THIS CODE</button></div>
+    <div class="row" style="order:-3"><button class="main" id="resume">RESUME</button></div>
+    <div class="row" style="order:5"><button id="wipe">START OVER</button></div>
   </div>
 </div></div>
 
@@ -289,12 +293,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v27';
+const STORE='hollow-lantern-v28';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -922,7 +926,7 @@ $('start').onclick=()=>{started=true;$('start').style.display='none';ac();captur
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(mapOpen){closeMap();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(DEV.on){toggleDev();return}if(mapOpen){closeMap();return}if($('howP').style.display==='flex'){$('howP').style.display='none';return}if($('curios').style.display==='flex'){$('curios').style.display='none';if(menuOpen)closeMenu();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}if(started){openMenu();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const tch={move:null,look:null,mx:0,mz:0,run:false};
@@ -1595,6 +1599,12 @@ function updDread(dt){const d=dread(),night=N.phase==='out'||N.phase==='dark';
  if(N.phase==='work'&&S.night>=2){DR.stareT-=dt;if(DR.stareT<=0){DR.stareT=(150-90*d)+Math.random()*60;let n=0;for(const w of helpers)if(w.k==='straw'&&!w.inside&&Math.hypot(P.x-w.x,P.z-w.z)<30){w.stareT=3+Math.random();n++}if(n){giggle(4);setTimeout(()=>giggle(6),900)}}}
  // far off, something wails
  if(night&&!safeInside()){DR.wailT-=dt;if(DR.wailT<=0){DR.wailT=(60-35*d)+Math.random()*30;wail()}}}
+// ================= v28: SAVE CODES =================
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
+$('mExp').onclick=()=>{save();const c=enc(S);$('codeRow').style.display='flex';$('saveCode').value=c;$('saveCode').select();try{navigator.clipboard.writeText(c).then(()=>$('mCodeS').textContent='Copied. Paste it into any version from v28 on.',()=>$('mCodeS').textContent='Select the code below and copy it (Ctrl+C).')}catch(e){$('mCodeS').textContent='Select the code below and copy it (Ctrl+C).'}};
+$('mImp').onclick=()=>{$('codeRow').style.display='flex';$('saveCode').value='';$('saveCode').focus();$('mCodeS').textContent='Paste a save code below, then press Load this code.'};
+$('mImpGo').onclick=()=>{try{const o=dec($('saveCode').value);if(!o||!o.upg||o.life==null)throw 0;localStorage.setItem(STORE,JSON.stringify(o));$('mCodeS').textContent='Loaded. Restarting...';setTimeout(()=>location.reload(),400)}catch(e){$('mCodeS').textContent='That code did not work. Copy the whole thing and try again.'}};
+$('saveCode').addEventListener('keydown',e=>e.stopPropagation());
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
