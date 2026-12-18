@@ -181,7 +181,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
 <div id="reels"><div class="rbox"><div class="rt">THE CHEST</div><div class="rr"><span></span><span></span><span></span></div><div class="rs" id="rsTxt"></div></div></div>
 <div class="panel" id="curios"><div class="box"><header><h2>Curios</h2><span class="cash" id="cuCount"></span><button class="close" id="cuClose">CLOSE</button></header><div class="kq">Things the moor kept. Each one you find changes you a little, for good.</div><div class="grid" id="cuGrid"></div></div></div>
 <div id="fullglow"></div>
-<div class="panel" id="mapP"><div class="box" style="max-width:980px;width:96vw"><header><h2>The map and the ledger</h2><span class="cash" id="mapS"></span><button class="close" id="mapClose">CLOSE</button></header><div style="display:flex;gap:18px;padding:14px 18px;flex-wrap:wrap"><canvas id="mapC" width="560" height="560" style="width:min(560px,60vh);height:min(560px,60vh);background:#1c1610;border:1px solid #3a2f22"></canvas><div style="flex:1;min-width:240px"><h3 style="font:400 22px 'IM Fell English',serif;margin:0 0 8px">Tonight's ledger</h3><ul id="taskUL" style="list-style:none;padding:0;margin:0;line-height:1.5"></ul><p style="color:var(--dim);font:italic 14px 'IM Fell English',serif;margin-top:16px">The map fills in where you have walked. It stays in the house.</p><div id="mapLegend" style="font-size:13px;color:var(--dim);line-height:1.7"></div></div></div></div></div>
+<div class="panel" id="mapP" style="z-index:22;cursor:default"><div class="box" style="max-width:980px;width:96vw"><header><h2>The map and the ledger</h2><span class="cash" id="mapS"></span><button class="close" id="mapClose">CLOSE (E)</button></header><div style="display:flex;gap:18px;padding:14px 18px;flex-wrap:wrap"><canvas id="mapC" width="560" height="560" style="width:min(560px,60vh);height:min(560px,60vh);background:#1c1610;border:1px solid #3a2f22"></canvas><div style="flex:1;min-width:240px"><h3 style="font:400 22px 'IM Fell English',serif;margin:0 0 8px">Tonight's ledger</h3><ul id="taskUL" style="list-style:none;padding:0;margin:0;line-height:1.5"></ul><p style="color:var(--dim);font:italic 14px 'IM Fell English',serif;margin-top:16px">The map fills in where you have walked. It stays in the house.</p><div id="mapLegend" style="font-size:13px;color:var(--dim);line-height:1.7"></div></div></div></div></div>
 <div id="win"><div class="box"><h2>The effigy burns</h2><p id="winP"></p><ul id="winL"></ul><button id="winGo">KEEP WALKING THE MOOR</button></div></div>
 <div class="hud" id="greed"><div id="greedN">GREED x1.00</div><div id="greedS">You are out after the bell: everything you feed is multiplied. It resets if you are taken.</div></div>
 <div class="hud" id="tr">
@@ -295,12 +295,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v33';
+const STORE='hollow-lantern-v34';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v32')||localStorage.getItem('hollow-lantern-v31')||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v33')||localStorage.getItem('hollow-lantern-v32')||localStorage.getItem('hollow-lantern-v31')||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -942,14 +942,14 @@ $('mute').onclick=e=>{e.stopPropagation();S.set.mute=!S.set.mute;if(master)maste
 const keys={};let locked=false,started=false;
 const paused=()=>shopOpen||menuOpen||N.phase==='tally'||!started||winOpen||reelOpen||mapOpen;
 let mapOpen=false;
-function capture(){if(TOUCH||!started||shopOpen||menuOpen||N.phase==='tally')return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function capture(){if(TOUCH||!started||shopOpen||menuOpen||mapOpen||winOpen||reelOpen||N.phase==='tally')return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function releaseMouse(){if(document.pointerLockElement)document.exitPointerLock()}
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&started&&!shopOpen&&!menuOpen&&N.phase!=='tally')openMenu()});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&started&&!shopOpen&&!menuOpen&&!mapOpen&&!winOpen&&!reelOpen&&N.phase!=='tally')openMenu()});
 $('start').onclick=e=>{if(!AC&&!e.target.closest('#go')){ac();return}started=true;$('start').style.display='none';ac();capture();P.x=0;P.z=7;P.yaw=0;P.pitch=-.05;if(S.life<1)setTimeout(()=>tip('glint'),900);else msg('Night '+S.night,'',2200)};
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(DEV.on){toggleDev();return}if(mapOpen){closeMap();return}if($('howP').style.display==='flex'){$('howP').style.display='none';return}if($('curios').style.display==='flex'){$('curios').style.display='none';if(menuOpen)closeMenu();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}if(started){openMenu();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
+addEventListener('keydown',e=>{if(mapOpen&&!e.repeat&&(e.code==='KeyE'||e.code==='KeyM'||e.code==='Tab')){e.preventDefault();closeMap();return}keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(DEV.on){toggleDev();return}if(mapOpen){closeMap();return}if($('howP').style.display==='flex'){$('howP').style.display='none';return}if($('curios').style.display==='flex'){$('curios').style.display='none';if(menuOpen)closeMenu();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}if(started){openMenu();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const tch={move:null,look:null,mx:0,mz:0,run:false};
@@ -1003,7 +1003,7 @@ function updPlayer(dt,t){
  const fl=.92+Math.sin(t*13)*.05+Math.sin(t*31)*.03,held=P.holding?1.6:1;plight.intensity=(18+7*lv('lamp'))*fl*held*(1+(P.flare||0)*2);P.flare=Math.max(0,(P.flare||0)-dt*2.5);plight.distance=lampR()*(P.holding?1.3:1);lflame.scale.setScalar(fl*held);lglow.scale.setScalar(.35*held);
  // scoop
  const cap=sackCap(),sr=scoopR();let fly=0;for(const it of items)if(it.st===1&&it.res===P)fly++;
- for(const it of items){if(it.st===0&&!it.res&&P.sack.length+fly<cap){const d=Math.hypot(it.x-P.x,it.z-P.z);if(d<sr){it.st=1;it.res=P;it.ft=0;fly++;sackUI()}}
+ for(const it of items){if(it.st===0&&it.res!==P&&P.sack.length+fly<cap){const d=Math.hypot(it.x-P.x,it.z-P.z);if(d<sr){it.st=1;it.res=P;it.ft=0;fly++;sackUI()}}
   if(it.st===1&&it.res===P){const tx=P.x-Math.sin(P.yaw)*.5,tz=P.z-Math.cos(P.yaw)*.5,ty=y-.45;const k=Math.min(1,dt*10);it.x+=(tx-it.x)*k;it.z+=(tz-it.z)*k;it.y+=(ty-it.y)*k;
    it.ft=(it.ft||0)+dt;if(it.ft>1.1||Math.hypot(tx-it.x,tz-it.z,ty-it.y)<.4){it.st=2;
     if(it.kind==='bone'){S.bones++;tone(300,.25,'triangle',.06,.005,1.6);P.sack.push({b:1,v:0});popCross('+1 BONE','#e8e2d0',16)}
@@ -1502,7 +1502,7 @@ function updTasks(){if(!N.tasks||N.taskNight!==S.night)makeTasks();let done=0;fo
 // the map in the house: it fills in where you have walked
 const MAPN=80,MAPW=320;S.seen=S.seen||'';let SEEN=new Uint8Array(MAPN*MAPN);try{for(let i=0;i<S.seen.length&&i<SEEN.length;i++)SEEN[i]=S.seen.charCodeAt(i)===49?1:0}catch(e){}
 function markSeen(){const cx=Math.floor((P.x+MAPW/2)/MAPW*MAPN),cz=Math.floor((P.z+MAPW/2)/MAPW*MAPN);let ch=false;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(a*a+b*b>5)continue;const x=cx+a,z=cz+b;if(x<0||z<0||x>=MAPN||z>=MAPN)continue;const i=z*MAPN+x;if(!SEEN[i]){SEEN[i]=1;ch=true}}if(ch&&Math.random()<.05)S.seen=Array.from(SEEN).join('')}
-function openMap(){mapOpen=true;releaseMouse();S.seen=Array.from(SEEN).join('');drawMap();$('mapP').style.display='flex';tone(330,.3,'sine',.04)}
+function openMap(){if(mapOpen)return;mapOpen=true;keys.KeyE=0;if(menuOpen){menuOpen=false;$('menu').style.display='none'}releaseMouse();S.seen=Array.from(SEEN).join('');drawMap();$('mapP').style.display='flex';tone(330,.3,'sine',.04)}
 function closeMap(){mapOpen=false;$('mapP').style.display='none';capture()}
 $('mapClose').onclick=closeMap;
 function drawMap(){const c=$('mapC'),x=c.getContext('2d'),Wd=c.width,sc=Wd/MAPW,toS=(wx,wz)=>[(wx+MAPW/2)*sc,(wz+MAPW/2)*sc];x.fillStyle='#1c1610';x.fillRect(0,0,Wd,Wd);
@@ -1598,7 +1598,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
  if(k[0]==='t'&&k[1]==='p'){const i=+k[2];if(!i){P.x=0;P.z=-12.5}else{const q=fieldP(i,20,0);P.x=q[0];P.z=q[1]}}
  if(k==='save')save();if(k==='tips'){S.tips={}}
  renderShop&&shopOpen&&renderShop();devHTML()});
-function updV25(dt,t,live){updChests(dt);if(live&&started)updStam(dt);if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+function updV25(dt,t,live){if(mapOpen&&document.pointerLockElement)releaseMouse();updClaims(dt);updChests(dt);if(live&&started)updStam(dt);if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
 // ================= v26: HOME BEACON, HOW IT WORKS =================
 const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),V(0,5.6,0),.09,0x1a120c,5),stick(V(0,5.4,0),V(.7,5.4,0),.06,0x1a120c,4),box(.32,.42,.32,.7,5.05,0,0x2a2018)]),MAT);m.position.set(x,groundH(x,z),z);scene.add(m);addCol(x-.15,x+.15,z-.15,z+.15);
  const y=groundH(x,z)+5.05;HOME.f=glowSprite(0xffc070,2.2,.95);HOME.f.position.set(x+.7,y,z);HOME.f.material.fog=false;scene.add(HOME.f);
@@ -1711,6 +1711,8 @@ function chestBite(ct){if(caughtT)return;const lines=[];
  if(P.hp<=1&&lines.length===1&&!lines[0].startsWith('It bit'))lines.unshift('It would have bitten you.');
  msg('THE CHEST BITES',lines.join(' '),4200);W.shake=.4;thud(.15,120,.5);save()}
 function updChests(dt){const co=S.cOpen||[];for(const ct of W.cots){if(co[ct.idx]===S.night)ct.night=S.night;const op=ct.night===S.night;const tg=op?-1.45:0;ct.la+=(tg-ct.la)*Math.min(1,dt*(op?5:2));ct.lid.rotation.x=ct.la;ct.rg.visible=!op;ct.rg.material.opacity=.55;ct.dark.visible=op&&ct.la<-.3}}
+// v34: free items that a vanished helper had claimed
+let claimT=0;function updClaims(dt){claimT-=dt;if(claimT>0)return;claimT=1.5;for(const it of items)if(it.st===0&&it.res&&it.res!==P&&(!helpers.includes(it.res)||it.res.tgt!==it||it.res.inside))it.res=null}
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
