@@ -293,12 +293,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v30';
+const STORE='hollow-lantern-v31';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -694,8 +694,25 @@ const HG={straw0:merge([cone(.24,.6,0,0,0,0xc2a564,7),box(.36,.05,.3,0,.32,0,0x7
   box(.07,.08,.03,.0,1.25,.26,0x020202),box(.07,.08,.03,.15,1.28,.24,0x020202),box(.02,.02,.02,.0,1.25,.28,0xff2010),box(.02,.02,.02,.15,1.28,.26,0xff2010),// hollow eyes, red pinpoints
   box(.2,.025,.02,.08,1.1,.27,0x6a0a08),...[0,1,2,3,4].map(k=>box(.012,.05,.02,-.0+k*.04,1.1,.28,0x1a0806)),// stitched red grin
   stick(V(-.12,.6,0),V(-.3,.1,.08),.03,0xa8904c,3),stick(V(.12,.6,0),V(.3,.1,.08),.03,0xa8904c,3),...[0,1,2].map(k=>stick(V(-.3,.1,.08),V(-.36+k*.04,-.05,.12),.01,0xd8bd78,3)),...[0,1,2].map(k=>stick(V(.3,.1,.08),V(.26+k*.04,-.05,.12),.01,0xd8bd78,3))]),
- crow:merge([stick(V(0,0,0),V(0,1.3,0),.05,0x6a5a3a),stick(V(-.5,.95,0),V(.5,.95,0),.04,0x6a5a3a),ball(.2,0,1.45,0,0xb8a070),cone(.3,.4,0,1.55,0,0x18140e,5),cone(.25,.55,0,.4,0,0x3a3020,5)]),
- wman:merge([box(.8,1.2,.5,0,1.1,0,0x8a7044),ball(.32,0,2,0,0x8a7044),stick(V(-.25,.5,0),V(-.3,0,0),.08,0x8a7044),stick(V(.25,.5,0),V(.3,0,0),.08,0x8a7044)])};
+ crow:merge([stick(V(0,0,0),V(0,1.95,0),.05,0x3a2e20,5),stick(V(-.72,1.35,0),V(.72,1.35,0),.045,0x3a2e20,4),
+  cone(.46,1.0,0,.3,0,0x241e16,7),box(.62,.55,.32,0,1.2,0,0x2e2618),
+  stick(V(-.3,1.36,0),V(-.76,1.3,.05),.1,0x2a2218,4),stick(V(.3,1.36,0),V(.76,1.3,.05),.1,0x2a2218,4),
+  ...[-1,1].flatMap(sd=>[0,1,2].map(k=>stick(V(sd*.76,1.3,.05),V(sd*(.86+k*.04),1.12-k*.05,.1),.012,0xc2a564,3))),
+  ...[0,1,2,3,4,5,6].map(k=>{const a=k/7*6.28;return stick(V(Math.cos(a)*.42,.42,Math.sin(a)*.42),V(Math.cos(a)*.5,.06+(k%2)*.1,Math.sin(a)*.5),.045,0x1a160f,3)}),
+  box(.38,.07,.32,0,1.56,0,0x6a5030),
+  (()=>{const hd=new THREE.IcosahedronGeometry(.27,0);hd.scale(1,1.15,.95);hd.rotateZ(-.35);hd.translate(-.07,1.8,.04);return colorGeo(hd.toNonIndexed(),0x8e7a58)})(),
+  box(.08,.08,.03,-.17,1.86,.27,0x030202),ball(.045,.05,1.89,.26,0x1a1410),box(.015,.015,.02,-.17,1.86,.29,0xff2a10),
+  box(.24,.02,.02,-.07,1.68,.28,0x4a0a08),...[0,1,2,3,4,5].map(k=>box(.012,.06,.02,-.17+k*.045,1.68,.29,0x120806)),
+  box(.74,.04,.74,-.06,2.02,0,0x120e0a,.3),cone(.24,.55,-.1,2.04,0,0x120e0a,6)]),
+ wman:merge([stick(V(-.2,.95,0),V(-.32,0,.05),.08,0x7a6038,4),stick(V(.2,.95,0),V(.32,0,-.05),.08,0x7a6038,4),
+  ...[0,1,2,3,4,5,6,7].map(k=>{const a=k/8*6.28;return stick(V(Math.cos(a)*.34,.9,Math.sin(a)*.3),V(Math.cos(a)*.48,2.05,Math.sin(a)*.4),.04,0x8a7044,3)}),
+  ...[1.1,1.5,1.9].flatMap(y=>[0,1,2,3,4,5,6,7].map(k=>{const a=k/8*6.28,b=(k+1)/8*6.28,r=.36+(y-.9)*.1;return stick(V(Math.cos(a)*r,y,Math.sin(a)*r*.85),V(Math.cos(b)*r,y,Math.sin(b)*r*.85),.03,0x9a804c,3)})),
+  ball(.2,0,1.5,0,0xff6a1a),ball(.12,0,1.5,0,0xffc060),
+  stick(V(-.45,2.0,0),V(-.85,1.15,.1),.06,0x8a7044,4),stick(V(.45,2.0,0),V(.85,1.15,.1),.06,0x8a7044,4),
+  ...[-1,1].flatMap(sd=>[0,1,2,3].map(k=>stick(V(sd*.85,1.15,.1),V(sd*(.8+k*.06),.95,.16+k*.02),.015,0x9a804c,3))),
+  ...[0,1,2,3,4,5].map(k=>{const a=k/6*6.28;return stick(V(0,2.15,0),V(Math.cos(a)*.26,2.45,Math.sin(a)*.24),.03,0x8a7044,3)}),
+  ...[0,1,2,3,4,5].map(k=>{const a=k/6*6.28;return stick(V(Math.cos(a)*.26,2.45,Math.sin(a)*.24),V(0,2.8,0),.03,0x8a7044,3)}),
+  box(.07,.05,.04,-.09,2.5,.24,0xffa040),box(.07,.05,.04,.09,2.5,.24,0xffa040)])};
 const HI={};for(const h of HELP){HI[h.k]=new THREE.InstancedMesh(HG[h.k],MAT,40);HI[h.k].count=0;HI[h.k].frustumCulled=false;scene.add(HI[h.k])}
 const sackI=new THREE.InstancedMesh(merge([ball(.2,0,0,0,0x6a5232),ball(.06,0,.2,0,0xffd070)]),MAT,120);sackI.count=0;sackI.frustumCulled=false;scene.add(sackI);
 function assignHelpers(){S.asg=S.asg||{};let k=0;const straw=helpers.filter(w=>w.k==='straw');const order=[];for(let i=1;i<ZONES.length;i++){let n=zoneOpen(i)?Math.max(0,S.asg[i]||0):0;while(n-->0)order.push(i)}straw.forEach((w,j)=>{w.zone=j<order.length?order[j]:0});for(const w of helpers)if(w.k!=='straw')w.zone=zoneOpen(w.h.zone)?w.h.zone:0}
@@ -836,7 +853,7 @@ $('tGo').onclick=()=>{$('tally').style.display='none';N.pick={};N.rq=0;N.relT=0;
 // ================= FEEDING THE FIRE =================
 let lastFire=fireLv();
 const FT={on:false,base:0,n:0,full:1,g:1,tot:0,hideT:0};
-function ftUI(fin){if(!FT.n&&!fin)return;const fm=feedMul(),tot=FT.base*FT.full*FT.g*fm;let h=`<div class='l'><span>${FT.n} GLINTS</span><b>${fmt(FT.base)}</b></div>`;if(FT.full>1)h+=`<div class='l m'><span>FULL SATCHEL</span><b>x${FT.full.toFixed(1)}</b></div>`;if(FT.g>1.001)h+=`<div class='l m r'><span>GREED</span><b>x${FT.g.toFixed(2)}</b></div>`;if(fm>1)h+=`<div class='l m'><span>THE FIRE</span><b>x${fm}</b></div>`;h+=`<div class='l t'><span>FED</span><b>${fmt(tot)}</b></div>`;const e=$('ftally');e.innerHTML=h;e.style.opacity=1;e.classList.toggle('fin',!!fin)}
+function ftUI(fin){if(!FT.n&&!fin)return;const fm=feedMul(),tot=FT.base*FT.full*FT.g*fm;let h=`<div class='l'><span>${FT.n} GLINTS</span><b>${fmt(FT.base)}</b></div>`;if(FT.full>1)h+=`<div class='l m'><span>FULL SATCHEL</span><b>x${FT.full.toFixed(1)}</b></div>`;if(FT.g>1.001)h+=`<div class='l m r'><span>GREED</span><b>x${FT.g<100?FT.g.toFixed(2):fmt(FT.g)}</b></div>`;if(fm>1)h+=`<div class='l m'><span>THE FIRE</span><b>x${fm<100?fm.toFixed(2):fmt(fm)}</b></div>`;h+=`<div class='l t'><span>FED</span><b>${fmt(tot)}</b></div>`;const e=$('ftally');e.innerHTML=h;e.style.opacity=1;e.classList.toggle('fin',!!fin)}
 function ftDone(){if(!FT.n){FT.on=false;return}ftUI(true);bell(392,.05);clearTimeout(FT.hideT);FT.hideT=setTimeout(()=>{$('ftally').style.opacity=0;FT.on=false},2600)}
 function feed(v,greed=1){if(v<=0)return 0;const val=v*feedMul()*greed;S.bank+=val;S.life+=val;N.haul+=val;bumpBank();W.fireKick=1;
  const nl=fireLv();if(nl>lastFire){for(let i=lastFire;i<nl;i++)setTimeout(()=>fireReward(i),600+(i-lastFire)*2600);lastFire=nl}return val}
@@ -1577,7 +1594,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
  if(k[0]==='t'&&k[1]==='p'){const i=+k[2];if(!i){P.x=0;P.z=-12.5}else{const q=fieldP(i,20,0);P.x=q[0];P.z=q[1]}}
  if(k==='save')save();if(k==='tips'){S.tips={}}
  renderShop&&shopOpen&&renderShop();devHTML()});
-function updV25(dt,t,live){MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+function updV25(dt,t,live){if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
 // ================= v26: HOME BEACON, HOW IT WORKS =================
 const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),V(0,5.6,0),.09,0x1a120c,5),stick(V(0,5.4,0),V(.7,5.4,0),.06,0x1a120c,4),box(.32,.42,.32,.7,5.05,0,0x2a2018)]),MAT);m.position.set(x,groundH(x,z),z);scene.add(m);addCol(x-.15,x+.15,z-.15,z+.15);
  const y=groundH(x,z)+5.05;HOME.f=glowSprite(0xffc070,2.2,.95);HOME.f.position.set(x+.7,y,z);HOME.f.material.fog=false;scene.add(HOME.f);
@@ -1646,6 +1663,29 @@ const MZ=(()=>{const RM=[[2,50,8],[50,80,5],[80,108,4]],NC=8,C0=-24,CW=6,cells=[
  return{way,cellOf,cells,adj,upd,walls:k}})();
 // ================= v30: STATIC =================
 function static_(v){const a=ac();if(!a)return;const s=a.createBufferSource();s.buffer=noiseBuf(1.4);const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;const g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(v*.5,t);for(let k=0;k<8;k++)g.gain.setValueAtTime(Math.random()<.4?v*.05:v*.5,t+k*.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);s.connect(hp).connect(g).connect(master);s.start()}
+// ================= v31: FIELD VERMIN =================
+const VER={1:{n:'thornling',c:0x3a2414},2:{n:'grave mole',c:0x5a5650},3:{n:'leech',c:0x0e1210},4:{n:'clapper rat',c:0x4a3a2a}};
+const VG={1:merge([ball(.28,0,.25,0,0x2a1a0e),...[0,1,2,3,4,5,6,7].map(k=>{const a=k*.8;return stick(V(0,.25,0),V(Math.cos(a)*.55,.25+Math.sin(k*1.7)*.3,Math.sin(a)*.55),.03,0x4a2c16,3)}),box(.05,.05,.03,-.08,.33,.26,0xff3010),box(.05,.05,.03,.08,.33,.26,0xff3010)]),
+ 2:merge([ball(.32,0,.2,0,0x4a4640),ball(.18,0,.25,.3,0x5a5650),...[-1,1].map(sd=>stick(V(sd*.15,.15,.38),V(sd*.28,.02,.55),.03,0xd8d0c0,3)),box(.04,.04,.03,-.07,.32,.45,0xe8e0d0),box(.04,.04,.03,.07,.32,.45,0xe8e0d0)]),
+ 3:merge([(()=>{const g=new THREE.CapsuleGeometry(.16,.6,3,6);g.rotateX(Math.PI/2);g.translate(0,.16,0);return colorGeo(g.toNonIndexed(),0x0c100e)})(),ball(.1,0,.18,.4,0x3a0808)]),
+ 4:merge([ball(.24,0,.22,0,0x3a2c20),ball(.14,0,.28,.26,0x4a3a2a),stick(V(0,.2,-.2),V(0,.08,-.7),.02,0x6a5040,3),box(.04,.04,.03,-.06,.34,.38,0xff2a10),box(.04,.04,.03,.06,.34,.38,0xff2a10),(()=>{const g=new THREE.ConeGeometry(.12,.18,6,1,true);g.translate(0,.48,.1);return colorGeo(g.toNonIndexed(),0x6a5a2a)})()])};
+const VERM=[];for(let i=1;i<ZONES.length;i++)for(let k=0;k<4;k++){const m=new THREE.Mesh(VG[i],MAT);m.visible=false;scene.add(m);VERM.push({i,m,st:'gone',t:2+Math.random()*10,x:0,z:0,a:0})}
+function chitter(v=.03){[0,1,2,3].forEach(k=>setTimeout(()=>tone(1800+Math.random()*900,.04,'square',v,.002,.7),k*55))}
+function verDrop(n){let lost=0;for(let k=0;k<n;k++){const ix=P.sack.findIndex(s=>s.v>0);if(ix<0)break;const s_=P.sack.splice(ix,1)[0];lost++;const a=Math.random()*6.28,r=1.5+Math.random()*2.5,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(!hitCol(x,z,.4)&&items.length<MAXI)items.push({x,z,y:groundH(x,z)+.35,zi:Math.max(0,zoneAt(x,z)),kind:'glint',gold:!!s_.g,v:s_.v,st:0,ph:Math.random()*7,res:null})}sackUI();return lost}
+function updVermin(dt,t){const day=N.phase==='work';for(const v of VERM){const open=zoneOpen(v.i);
+ if(v.st==='gone'){v.m.visible=false;if(!open||!day)continue;v.t-=dt;if(v.t>0)continue;const [x,z]=randIn(v.i);if(Math.hypot(x-P.x,z-P.z)<14){v.t=2;continue}v.x=x;v.z=z;v.a=Math.random()*6.28;v.st='idle';v.t=0;v.m.visible=true;continue}
+ if(!day||!open){v.st='gone';v.t=8;continue}
+ const dx=P.x-v.x,dz=P.z-v.z,d=Math.hypot(dx,dz),same=zoneAt(P.x,P.z)===v.i;let sp=0;
+ if(v.st==='idle'){v.t-=dt;if(v.t<=0){v.t=1+Math.random()*2;v.a+=(Math.random()-.5)*2.5}sp=.8;if(same&&d<7.5){v.st='alert';v.t=.6;chitter()}}
+ else if(v.st==='alert'){v.a=Math.atan2(dx,dz);v.t-=dt;if(v.t<=0){v.st='dash';v.t=2.6}}
+ else if(v.st==='dash'){v.a=Math.atan2(dx,dz);sp=6.2;v.t-=dt;if(v.t<=0||!same){v.st='idle';v.t=2}
+  if(d<.9){if((P.jy||0)>.25||P.vy<-1){v.st='gone';v.t=20+Math.random()*20;S.bones++;thud(.25,260,.25);tone(160,.25,'sawtooth',.05,.002,.4);popCross('SQUASHED +1 BONE','#e8e2d0',18);v.m.visible=false;continue}
+   const lost=verDrop(3);thud(.2,500,.2);chitter(.05);W.shake=Math.max(W.shake||0,.2);const kx=dx/(d||1),kz=dz/(d||1);for(let q=0;q<10;q++){const nx=P.x+kx*.15,nz=P.z+kz*.15;if(!hitCol(nx,nz,.32,true)){P.x=nx;P.z=nz}}
+   if(lost)popCross('A '+VER[v.i].n.toUpperCase()+' KNOCKED OUT '+lost,'#ff8a5a',18);tip('vermin');v.st='flee';v.t=2.5}}
+ else if(v.st==='flee'){v.a=Math.atan2(-dx,-dz);sp=5;v.t-=dt;if(v.t<=0){v.st='gone';v.t=15+Math.random()*15;continue}}
+ if(sp){const nx=v.x+Math.sin(v.a)*sp*dt,nz=v.z+Math.cos(v.a)*sp*dt;if(!hitCol(nx,nz,.3)&&zoneAt(nx,nz)===v.i){v.x=nx;v.z=nz}else v.a+=1.7}
+ const bob=v.st==='dash'?Math.abs(Math.sin(t*22))*.12:v.st==='alert'?.25:Math.abs(Math.sin(t*6+v.i))*.04;v.m.position.set(v.x,groundH(v.x,v.z)+bob,v.z);v.m.rotation.y=v.a;if(v.i===3)v.m.scale.set(1,1,1+Math.sin(t*8)*.15)}}
+TIPS.vermin=['FIELD VERMIN','Small things in the fields knock glints out of your satchel. Grab them back, or jump on the vermin to squash it for a bone.'];
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
@@ -1664,7 +1704,7 @@ function frame(now){
 }
 initItems();syncWorld();sackUI();syncSet();moveEffigy();offline();
 requestAnimationFrame(frame);
-window.__hl={DEV,ATM,tip,DR,MZ,tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
+window.__hl={DEV,ATM,tip,DR,MZ,VERM,tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
 }
 </script>
 </body>
