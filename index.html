@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hollow Lantern v18</title>
-<meta name="claude:search" content="Hollow Lantern v23: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
+<meta name="claude:search" content="Hollow Lantern v24: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -18,14 +18,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #black{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .5s;z-index:25}
 #scare{position:fixed;inset:0;pointer-events:none;display:none;z-index:30}
 .hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 2px 0 #000,0 0 10px #000}
-#tl{left:22px;top:18px}
-#bankN{font:700 42px/1 Silkscreen,monospace;transition:transform .12s;transform-origin:left center}
+#tl{right:22px;top:16px;text-align:right}#tl .lbl{text-align:left}
+#hearts2{left:22px;top:16px;font:30px serif;color:#c0392b;letter-spacing:5px}#hearts2 i{font-style:normal;color:#3a2622}#hearts2 small{display:block;font:700 10px Silkscreen,monospace;color:var(--dim);letter-spacing:1px;margin-top:2px}
+#bankN{font:700 42px/1 Silkscreen,monospace;transition:transform .12s;transform-origin:right center}
 #bankN.bump{transform:scale(1.1)}
 #bankS{font:700 12px Silkscreen,monospace;color:var(--dim);margin-top:4px}
-#fireBox{margin-top:12px;width:320px}
+#fireBox{margin-top:12px;width:320px;margin-left:auto}
 .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}.lbl b{color:var(--ink);font-weight:600}
 .bar{height:8px;background:#1d1812;border:1px solid #3a2f22;margin-top:4px}.bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .25s}
-#tr{right:18px;top:16px;display:flex;gap:14px;align-items:flex-start;pointer-events:auto}
+#tr{right:26px;bottom:78px;display:flex;gap:14px;align-items:flex-end;pointer-events:none}#ibs{display:none!important}
 #clock{text-align:right}
 #nightN{font:400 22px/1 "IM Fell English",serif}
 #clockBar{width:200px;height:6px;background:#1d1812;margin-top:6px;margin-left:auto}#clockBar i{display:block;height:100%;background:#c9b48a}
@@ -53,8 +54,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #reels .rr{display:flex;gap:12px;margin:12px 0}#reels .rr span{width:86px;height:86px;display:flex;align-items:center;justify-content:center;font:48px/1 "Segoe UI Symbol","DejaVu Sans",sans-serif;background:#120e0a;border:2px solid #3a2a1a}
 #reels .rr span.hit{border-color:var(--amber);box-shadow:0 0 18px #f2b35b88}#reels .rs{font:700 15px Silkscreen,monospace;min-height:20px;color:#ffd690}
 .cu{background:#120f15;border:1px solid #2c2620;padding:12px;min-height:90px}.cu b{display:block;font-weight:600}.cu small{color:var(--dim)}.cu.no{opacity:.35}
-#goal{left:22px;top:158px;font:italic 15px "IM Fell English",serif;color:var(--dim);max-width:340px}
-#goal2{left:22px;top:204px;font:italic 15px "IM Fell English",serif;color:#d9b890;max-width:340px}
+#goal{left:22px;top:78px;font:italic 15px "IM Fell English",serif;color:var(--dim);max-width:340px}
+#goal2{left:22px;top:124px;font:italic 15px "IM Fell English",serif;color:#d9b890;max-width:340px}
 #fullglow{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px #f2b35b;opacity:0;transition:opacity .4s}
 #win{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:#000d;text-align:center}
 #win .box{max-width:560px;padding:24px}#win h2{font:400 44px "IM Fell English",serif;margin:0 0 8px;color:#ffd690}#win p{font:italic 18px "IM Fell English",serif;color:var(--ink)}
@@ -118,6 +119,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 .item small{line-height:1.38}.item .cr{align-self:end;line-height:1.5}.item b{font-size:15px}
 .item.haunt{background:#140b0b;border-color:#4a1f1a}.item.haunt b{color:#e0a090}.item.haunt .c{color:#c0705a}
 .tabs u{text-decoration:none;opacity:.5;margin-right:2px}
+.fpanel{grid-column:1/-1;border:1px solid #3a2f22;background:#100c0a;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.fpanel.locked{opacity:.85}
+.fh{display:flex;align-items:baseline;gap:12px}.fh b{font:400 22px "IM Fell English",serif}.fh span{font:italic 14px "IM Fell English",serif;color:var(--dim)}
+.hl{font-size:13px;color:#c8a898;line-height:1.4}.hl b{color:#e0a090}.hl i{color:#e8c890;font-style:normal}.hl.rel{color:#c8b890}.hl.rel b{color:#e8c890}
+.frow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item.mini{min-height:0;padding:9px 10px;gap:3px}.item.mini b{font-size:14px}.item.mini small{font-size:12px}
+.wo{display:grid;grid-template-columns:1fr 40px 40px 40px;gap:6px;align-items:center;font-size:14px}.wo b{text-align:center;font:700 14px Silkscreen,monospace}
+.item.wob{min-height:32px;padding:0;display:flex;align-items:center;justify-content:center;font:700 16px Silkscreen,monospace}
 .set{padding:16px 22px;display:grid;gap:14px}
 .set label{display:grid;grid-template-columns:180px 1fr 60px;align-items:center;gap:12px;font-size:14px}
 .set input[type=range]{width:100%;accent-color:var(--amber)}
@@ -142,6 +150,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 <canvas id="gl"></canvas>
 <div id="vig"></div><div id="black"></div><canvas id="scare"></canvas>
 
+<div class="hud" id="hearts2"></div>
+<div class="hud" id="tasksL" style="left:22px;top:170px;font:italic 14px 'IM Fell English',serif;color:#b8c8a0;max-width:340px"></div>
+<div class="hud" id="whis" style="left:50%;top:64%;transform:translateX(-50%);font:italic 19px 'IM Fell English',serif;color:#e8d8b0;opacity:0;transition:opacity .4s;text-align:center;max-width:560px"></div>
 <div class="hud" id="tl">
   <div id="bankN">0</div>
   <div id="bankS">REMNANTS</div>
@@ -150,12 +161,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 <div class="hud" id="streak"><div id="streakN"></div><div class="bar"><i></i></div></div>
 <div class="hud" id="ftally"></div>
 <div class="hud" id="goal"></div><div class="hud" id="goal2"></div>
-<div id="vhs"><span id="vhsA">&#9654; PLAY</span><span id="vhsB"></span></div>
+<div id="vhs"><span id="vhsA">&#9679; REC</span><span id="vhsB"></span></div>
 <div id="bcast"></div>
 <div id="redflash"></div>
 <div id="reels"><div class="rbox"><div class="rt">THE RELIQUARY</div><div class="rr"><span></span><span></span><span></span></div><div class="rs" id="rsTxt"></div></div></div>
 <div class="panel" id="curios"><div class="box"><header><h2>Curios</h2><span class="cash" id="cuCount"></span><button class="close" id="cuClose">CLOSE</button></header><div class="kq">Things the moor kept. Each one you find changes you a little, for good.</div><div class="grid" id="cuGrid"></div></div></div>
 <div id="fullglow"></div>
+<div class="panel" id="mapP"><div class="box" style="max-width:980px;width:96vw"><header><h2>The map and the ledger</h2><span class="cash" id="mapS"></span><button class="close" id="mapClose">CLOSE</button></header><div style="display:flex;gap:18px;padding:14px 18px;flex-wrap:wrap"><canvas id="mapC" width="560" height="560" style="width:min(560px,60vh);height:min(560px,60vh);background:#1c1610;border:1px solid #3a2f22"></canvas><div style="flex:1;min-width:240px"><h3 style="font:400 22px 'IM Fell English',serif;margin:0 0 8px">Tonight's ledger</h3><ul id="taskUL" style="list-style:none;padding:0;margin:0;line-height:1.5"></ul><p style="color:var(--dim);font:italic 14px 'IM Fell English',serif;margin-top:16px">The map fills in where you have walked. It stays in the house.</p><div id="mapLegend" style="font-size:13px;color:var(--dim);line-height:1.7"></div></div></div></div></div>
 <div id="win"><div class="box"><h2>The effigy burns</h2><p id="winP"></p><ul id="winL"></ul><button id="winGo">KEEP WALKING THE MOOR</button></div></div>
 <div class="hud" id="greed"><div id="greedN">GREED x1.00</div><div id="greedS">Everything you feed the fire in the dark is multiplied.</div></div>
 <div class="hud" id="tr">
@@ -175,7 +187,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 
 <div id="start"><div class="card">
   <h1>Hollow Lantern</h1>
-  <p>The moor is full of what the fire lost. Gather it and feed the fire until it is hot enough to burn the wicker effigy, and the thing inside it.</p>
+  <p style="font:700 12px Silkscreen,monospace;color:var(--amber);letter-spacing:1px">AN INCREMENTAL HORROR GAME</p><p>The moor is full of what the fire lost. <b>Pick up the glints, carry them home, and feed the great fire.</b> The fire pays you in remnants. Spend them with the Keeper in the house on tools, helpers and keys, so every trip brings back more. Feed the fire to 5M and burn the wicker effigy.</p>
   <p>When the Keeper rings the bell, the lanterns go out one by one. Stay out for greed, or get inside the house and bar the door.</p>
   <div class="keys"><b>MOUSE</b><span>Look (click to capture)</span><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run, once the fire allows it</span><b>Q</b><span>Dash (loud, short cooldown)</span><b>E</b><span>Keeper (in the house), doors, gates</span><b>ESC</b><span>Pause and settings</span><b>F</b><span>Full screen</span><b>SPACE</b><span>Jump</span><b>C / CTRL</b><span>Crouch (quieter)</span></div>
   <div class="go" id="go">CLICK TO WALK OUT</div>
@@ -198,9 +210,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
     <label>Invert mouse Y<input type="checkbox" id="sInv" style="justify-self:start;width:22px;height:22px;accent-color:var(--amber)"><span></span></label>
     <div class="keys" style="justify-content:start;margin:4px 0"><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run</span><b>SPACE</b><span>Jump</span><b>C / CTRL</b><span>Crouch</span><b>Q</b><span>Dash</span><b>E</b><span>Keeper, doors, gates, relics</span><b>F</b><span>Full screen</span><b>ESC</b><span>This menu</span></div>
     <div class="row"><span style="color:var(--dim);font:700 12px Silkscreen,monospace">DISPLAY</span><button id="mFull">FULL SCREEN</button><button id="mWin">WINDOWED</button></div>
-    <div class="row"><button id="mCur">CURIOS</button></div>
+    <div class="row"><button id="mCur">CURIOS (TAB)</button><button id="mSnd">SOUND ON/OFF</button></div>
     <div class="row"><button id="mNight">RING THE BELL</button><span id="mNightS" style="color:var(--dim);font-size:13px"></span></div>
-    <div class="row"><button id="mSave">SAVE</button><button id="mQuit">SAVE AND QUIT</button><span id="mSaveS" style="color:var(--dim);font-size:13px">It also saves on its own every few seconds.</span></div>
+    <div class="row"><button id="mSave">SAVE NOW</button><button id="mQuit">SAVE AND QUIT</button><span id="mSaveS" style="color:var(--dim);font-size:13px">Your game also saves itself every few seconds. Save and quit takes you back to the title.</span></div>
     <div class="row"><button class="main" id="resume">RESUME</button><button id="wipe">START OVER</button></div>
   </div>
 </div></div>
@@ -230,6 +242,7 @@ const UPG=[
  {k:'scoop',n:'Wider scoop',d:'Things come to you from farther away.',base:25,gr:2.2,max:8},
  {k:'lamp',n:'Brighter lantern',d:'Your light reaches much farther and glints in it shine brighter. In the dark it throws the thing back, wider and for longer.',base:40,gr:2.3,max:6},
  {k:'boots',n:'Quiet boots',d:'Walk faster.',base:30,gr:2.2,max:8},
+ {k:'ember',n:'Banked embers',d:'Everything you feed is worth 25% more. Each level multiplies the last.',base:1500,gr:3.4,max:25},
  {k:'coat',n:'Thick coat',d:'One more heart. The field hunters wound you before they take you.',base:400,gr:5,max:3},
  {k:'basket',n:'Bigger baskets',d:'Every helper carries 1 more.',base:300,gr:2.4,max:6,tab:'help'},
  {k:'hunger',n:'Hungry hands',d:'Everything helpers bring back is worth 25% more.',base:500,gr:2.5,max:8,tab:'help'},
@@ -262,12 +275,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v23';
+const STORE='hollow-lantern-v24';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -281,7 +294,8 @@ const oilMax=()=>(5+3*lv('lamp')+(cu('mitten')?3:0))*(ch('skull')?1.6:1);
 const walkV=()=>3.4+.3*lv('boots');
 const uCost=u=>Math.ceil(u.base*u.gr**lv(u.k));
 const hCost=h=>Math.ceil(h.base*h.gr**S.helpers[h.k]);
-const feedMul=()=>(ab(7)?1.5:1)*(ab(9)?2:1)*cuMul('soldier')*(1+.05*relN(4));
+const unbMul=()=>Math.pow(1.1,Math.min(25,S.unb||0));
+const feedMul=()=>(ab(7)?1.5:1)*(ab(9)?2:1)*cuMul('soldier')*(1+.05*relN(4))*unbMul()*Math.pow(1.25,lv('ember'));
 const relN=i=>{const m=(S.rel&&S.rel[i])||0;return(m&1)+(m>>1&1)+(m>>2&1)};const relDone=i=>relN(i)>=3;
 const zoneOpen=i=>i===0||!!S.keys[i];
 const SUF=['','K','M','B','T','Qa','Qi','Sx'];
@@ -376,7 +390,7 @@ scene.fog=new THREE.FogExp2(0x161b1e,.034);scene.background=new THREE.Color(0x0b
 {
  const tex=new THREE.TextureLoader().load('sky.jpg');
  const sky=new THREE.Mesh(new THREE.SphereGeometry(500,40,20),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.rotation.set(-.12,1.07,0);W0.sky=sky;sky.renderOrder=-1;scene.add(sky);
- scene.add(new THREE.HemisphereLight(0x6a7c98,0x1a120c,1.05));
+ W0.hemi=new THREE.HemisphereLight(0x6a7c98,0x1a120c,1.05);scene.add(W0.hemi);
  const moon=new THREE.DirectionalLight(0xb8c4d8,.9);moon.position.set(-8,14,-20);scene.add(moon);
  const gg=new THREE.PlaneGeometry(320,320,150,150);gg.rotateX(-Math.PI/2);const gp=gg.attributes.position,gc=new Float32Array(gp.count*3);
  for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,groundH(x,z));let c=[.10,.12,.08];
@@ -644,16 +658,18 @@ const HG={straw0:merge([cone(.24,.6,0,0,0,0xc2a564,7),box(.36,.05,.3,0,.32,0,0x7
  wman:merge([box(.8,1.2,.5,0,1.1,0,0x8a7044),ball(.32,0,2,0,0x8a7044),stick(V(-.25,.5,0),V(-.3,0,0),.08,0x8a7044),stick(V(.25,.5,0),V(.3,0,0),.08,0x8a7044)])};
 const HI={};for(const h of HELP){HI[h.k]=new THREE.InstancedMesh(HG[h.k],MAT,40);HI[h.k].count=0;HI[h.k].frustumCulled=false;scene.add(HI[h.k])}
 const sackI=new THREE.InstancedMesh(merge([ball(.2,0,0,0,0x6a5232),ball(.06,0,.2,0,0xffd070)]),MAT,120);sackI.count=0;sackI.frustumCulled=false;scene.add(sackI);
-function syncHelpers(){for(const h of HELP){const want=Math.min(S.helpers[h.k],40);let have=helpers.filter(x=>x.k===h.k).length;while(have<want){helpers.push({k:h.k,h,x:(Math.random()-.5)*4,z:4+Math.random()*2,carry:0,n:0,tgt:null,ph:Math.random()*6,mode:'seek'});have++}}}
+function assignHelpers(){S.asg=S.asg||{};let k=0;const straw=helpers.filter(w=>w.k==='straw');const order=[];for(let i=1;i<ZONES.length;i++){let n=zoneOpen(i)?Math.max(0,S.asg[i]||0):0;while(n-->0)order.push(i)}straw.forEach((w,j)=>{w.zone=j<order.length?order[j]:0});for(const w of helpers)if(w.k!=='straw')w.zone=zoneOpen(w.h.zone)?w.h.zone:0}
+function syncHelpers(){for(const h of HELP){const want=Math.min(S.helpers[h.k],40);let have=helpers.filter(x=>x.k===h.k).length;while(have<want){helpers.push({k:h.k,h,x:(Math.random()-.5)*4,z:4+Math.random()*2,carry:0,n:0,tgt:null,ph:Math.random()*6,mode:'seek'});have++}}assignHelpers()}
 function updHelpers(dt,t){
  const cnt={straw:0,crow:0,wman:0};let sk=0;const work=N.phase!=='tally'&&!caughtT;
- for(const w of helpers){const h=w.h;let tx,tz;
+ for(const w of helpers){const h=w.h;let tx,tz;const wz=w.zone!=null?w.zone:h.zone;
   if(!work){tx=(hash(w.ph)-.5)*6;tz=3+hash(w.ph*3)*2;if(w.tgt&&w.tgt.res===w)w.tgt.res=null;w.tgt=null}
-  else if(w.mode==='seek'){if(!w.tgt||w.tgt.st!==0||w.tgt.res!==w){if(w.tgt&&w.tgt.res===w)w.tgt.res=null;w.tgt=null;let best=1e9;for(const it of items){if(it.st!==0||it.res||it.zi!==h.zone||it.kind!=='glint')continue;const d=(it.x-w.x)**2+(it.z-w.z)**2;if(d<best){best=d;w.tgt=it}}if(w.tgt)w.tgt.res=w}
+  else if(w.mode==='seek'){if(!w.tgt||w.tgt.st!==0||w.tgt.res!==w){if(w.tgt&&w.tgt.res===w)w.tgt.res=null;w.tgt=null;let best=1e9;for(const it of items){if(it.st!==0||it.res||it.zi!==wz||it.kind!=='glint')continue;const d=(it.x-w.x)**2+(it.z-w.z)**2;if(d<best){best=d;w.tgt=it}}if(w.tgt)w.tgt.res=w}
    if(w.tgt){tx=w.tgt.x;tz=w.tgt.z;if(Math.hypot(tx-w.x,tz-w.z)<.6){w.tgt.st=2;w.carry+=w.tgt.v;w.n++;w.tgt=null;if(w.n>=h.carry+lv('basket'))w.mode='home'}}
    else{tx=w.x+Math.sin(t+w.ph);tz=w.z+Math.cos(t+w.ph)}}
-  else{const hb=h.zone&&brOn(h.zone)?W.braziers[h.zone]:null;tx=hb?hb.x:0;tz=hb?hb.z+1.4:2.6;if(Math.hypot(w.x-(hb?hb.x:0),w.z-(hb?hb.z:0))<3.2){const fv=feed(w.carry*cuMul('hair')*(1+.25*lv('hunger')),1);HR.acc+=fv;if(w.carry)flyToFire(w.x,w.z,hb?{x:hb.x,z:hb.z,y:groundH(hb.x,hb.z)+1.8}:null);w.carry=0;w.n=0;w.mode='seek'}}
-  const zx=zoneAt(w.x,w.z),tzi=zoneAt(tx,tz);if(zx!==tzi&&(zx>0||tzi>0)){const gi=zx>0?zx:tzi,[gx,gz]=ZONES[gi].gate;const gxw=gx*WALL_R,gzw=gz*WALL_R;if(Math.hypot(w.x-gxw,w.z-gzw)>1.2){tx=gxw;tz=gzw}}
+  else{const hb=wz&&brOn(wz)?W.braziers[wz]:null;tx=hb?hb.x:0;tz=hb?hb.z+1.4:2.6;if(Math.hypot(w.x-(hb?hb.x:0),w.z-(hb?hb.z:0))<3.2){const fv=feed(w.carry*cuMul('hair')*(1+.25*lv('hunger')),1);HR.acc+=fv;if(w.carry)flyToFire(w.x,w.z,hb?{x:hb.x,z:hb.z,y:groundH(hb.x,hb.z)+1.8}:null);w.carry=0;w.n=0;w.mode='seek'}}
+  const zx=zoneAt(w.x,w.z),tzi=zoneAt(tx,tz);if(zx!==tzi&&(zx>0||tzi>0)){let gi=(zx>0&&zx!==tzi)?zx:tzi>0?tzi:zx;if(gi<=0){let bd=1e9;for(let q=1;q<ZONES.length;q++){const [qx,qz]=ZONES[q].gate,dd=Math.hypot(w.x-qx*WALL_R,w.z-qz*WALL_R);if(dd<bd){bd=dd;gi=q}}}
+   const [gx,gz]=ZONES[gi].gate,along=gx?w.x*gx:w.z*gz,perp=gx?w.z:w.x,out=tzi===gi;let wa;if(out)wa=(along<WALL_R-1&&Math.abs(perp)>.8)?WALL_R-4:WALL_R+5;else wa=(along>WALL_R+1&&Math.abs(perp)>.8)?WALL_R+5:WALL_R-5;tx=gx?gx*wa:0;tz=gx?0:gz*wa}
   const dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz)||1,sp=h.speed*(ch('flute')?1.3:1)*(1+.15*lv('feet'))*cuMul('clapper')*dt*(zx===3?.7:1);
   const pd=Math.hypot(P.x-w.x,P.z-w.z);if((w.stareT||0)>0)w.stareT-=dt;else if(w.k==='straw'&&pd<5.5&&Math.random()<dt*.2){w.stareT=1.1+Math.random()*1.4;giggle(pd)}
   if(!(w.stareT>0)){const nx=w.x+dx/d*Math.min(d,sp),nz=w.z+dz/d*Math.min(d,sp);if(!hitCol(nx,nz,.2)){w.x=nx;w.z=nz}else{w.x+=-dz/d*sp;w.z+=dx/d*sp}}
@@ -727,7 +743,7 @@ function updThing(dt,t){
 // ================= NIGHT CYCLE =================
 const N={t:0,phase:'work',outI:0,outT:0,darkT:0,haul:0,caught:0,greed:1,bestGreed:1,order:[]};
 const workLen=()=>180;
-const outEvery=()=>(2.4+.8*lv('wick'))*(cu('watch')?1.12:1);
+const outEvery=()=>(1.1+.35*lv('wick'))*(cu('watch')?1.12:1);
 function lightsOut(){setTimeout(()=>broadcast('THE BELL HAS RUNG. REMAIN INDOORS.'),2500);N.phase='out';N.order=posts.map((p,i)=>i).sort((a,b)=>Math.hypot(posts[b].x,posts[b].z)-Math.hypot(posts[a].x,posts[a].z));N.outI=0;N.outT=2;P.oil=oilMax();
  bell(130,.14);setTimeout(()=>bell(130,.1),1800);msg('The Keeper rings the bell.','The lanterns are going out. Stay out for greed, or get inside the house and bar the door.',5000);
  setTimeout(()=>{if(N.phase!=='work'&&!T.on){T.mode='hunt';spawnThing(34)}},6000)}
@@ -754,7 +770,7 @@ function caught(who=0){if(caughtT)return;if(who&&(P.iv||0)>0)return;if(who&&P.hp
  setTimeout(()=>{P.x=0;P.z=-12.5;P.yaw=0;P.pitch=0;setDoor(false);T.on=false;T.mode='off';thing.visible=false;for(const h of HS)if(h){h.on=false;h.g.visible=false}P.hp=maxHp();
   const by=who?HAUNT[who].n:'It';
   const lines=[`${by} took ${lostItems?lostItems+' thing'+(lostItems>1?'s':'')+' from your satchel':'nothing from your satchel'}${tithe?', and '+fmt(tithe)+' from the house':''}.`+(lostH?' '+lostH:'')];
-  if(N.phase!=='work'){setTimeout(()=>broadcast('YOU WERE NOT INDOORS.'),200);setTimeout(()=>{$('black').style.opacity=0;caughtT=0;endNight(lines[0])},1600)}else{setTimeout(()=>{$('black').style.opacity=0;caughtT=0;msg('You wake on the hearthstone, cold.',lines[0],4600)},1400)}},2800)}
+  if(N.phase!=='work'){setTimeout(()=>broadcast('YOU WERE NOT INDOORS.'),200);setTimeout(()=>{$('black').style.opacity=0;caughtT=0;endNight(lines[0],true)},1600)}else{setTimeout(()=>{$('black').style.opacity=0;caughtT=0;msg('You wake on the hearthstone, cold.',lines[0],4600)},1400)}},2800)}
 function lunge(){const c=$('scare'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';const Wd=c.width,Ht=c.height,cx=Wd/2;let k=0;
  const draw=()=>{k++;const s=.5+k*.09,a=Math.min(Wd,Ht)*.45*s,cy=Ht*.48;x.fillStyle='#000';x.fillRect(0,0,Wd,Ht);
   x.fillStyle='#050406';x.beginPath();x.ellipse(cx,cy,a*.55,a*.95,0,0,7);x.fill();
@@ -763,11 +779,11 @@ function lunge(){const c=$('scare'),x=c.getContext('2d');c.width=innerWidth;c.he
   x.lineWidth=a*.018;x.beginPath();for(let i=-6;i<=6;i++){const e=Math.PI/2+i*.075;x.moveTo(cx+Math.cos(e)*a*.4,cy-a*.25+Math.sin(e)*a*.4);x.lineTo(cx+Math.cos(e)*a*.5,cy-a*.25+Math.sin(e)*a*.5)}x.stroke();
   for(let i=0;i<Wd*Ht/900;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.15})`;x.fillRect(Math.random()*Wd,Math.random()*Ht,2,2)}
   if(k<16)requestAnimationFrame(draw);else setTimeout(()=>c.style.display='none',350)};draw()}
-function endNight(caughtLine){N.phase='tally';releaseMouse();if(P.heart){P.heart=false}
- $('tT').textContent='Night '+S.night+(caughtLine?': you were taken':' is over');$('tP').textContent='"'+KEEP[S.kl%KEEP.length]+'"';
- $('tL').innerHTML=[caughtLine||'You barred the door in time.',`Fed to the fire tonight: ${fmt(N.haul)}`,`Best greed: x${N.bestGreed.toFixed(2)}`,`Best streak: ${P.bestChain||0}`,`Helpers working: ${helpers.length}`].map(x=>`<li>${x}</li>`).join('');
+function endNight(caughtLine,taken=false){N.phase='tally';if(taken)S.unb=0;else S.unb=(S.unb||0)+1;releaseMouse();if(P.heart){P.heart=false}
+ $('tT').textContent='Night '+S.night+(taken?': you were taken':' is over');$('tP').textContent='"'+KEEP[S.kl%KEEP.length]+'"';
+ $('tL').innerHTML=[caughtLine||'You barred the door in time.',`Fed to the fire tonight: ${fmt(N.haul)}`,`Best greed: x${N.bestGreed.toFixed(2)}`,`Best streak: ${P.bestChain||0}`,`Helpers working: ${helpers.length}`,taken?'Unbroken nights: back to 0':`Unbroken nights: ${S.unb} (everything fed x${unbMul().toFixed(2)})`,`Tasks done: ${(N.tasks||[]).filter(x=>x.done).length} of ${(N.tasks||[]).length}`].map(x=>`<li>${x}</li>`).join('');
  $('tally').style.display='flex';bell(196,.08);save()}
-$('tGo').onclick=()=>{$('tally').style.display='none';P.hp=maxHp();S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;N.warnDoor=0;N.toldSafe=0;moveEffigy();
+$('tGo').onclick=()=>{$('tally').style.display='none';N.pick={};N.rq=0;N.relT=0;setTimeout(makeTasks,50);P.hp=maxHp();S.night++;S.kl++;save();N.t=0;N.phase='work';N.haul=0;N.caught=0;N.greed=1;N.bestGreed=1;T.on=false;T.mode='off';P.bestChain=0;N.warnDoor=0;N.toldSafe=0;moveEffigy();
  posts.forEach((p,i)=>setTimeout(()=>{p.lit=true;p.f.visible=true;p.pool.visible=true;tone(600+i*15,.2,'sine',.02)},i*70));
  for(let k=0;k<25;k++)for(let zi=0;zi<ZONES.length;zi++)if(zoneOpen(zi))spawnItem(zi);
  msg('Night '+S.night,'The lanterns are lit. Open the door and go out.',3000);capture()};
@@ -804,16 +820,20 @@ function renderShop(){
  const TB={tools:'',help:'',charm:'',keys:''};
  for(const u of UPG){const c=uCost(u),mx=lv(u.k)>=u.max,can=!mx&&S.bank>=c;TB[u.tab||'tools']+=card(`data-u="${u.k}"`,!can,u.n,pips(lv(u.k),u.max),u.d,mx?'DONE':fmt(c),mx?'done':can?'can':'cant',need(c))}
  for(const x of HELP){if(!ab(x.need)){TB.help+=card('',true,'Something sleeping','',`Feed the fire to ${fmt(FIRE[x.need][0])} to wake it.`,'LOCKED','lock');continue}const c=hCost(x),can=S.bank>=c&&S.bones>=x.bones;TB.help+=card(`data-h="${x.k}"`,!can,x.n,`<span class="lv">${S.helpers[x.k]} WORKING</span>`,`${x.d} Carries ${x.carry} at a time.`,fmt(c)+(x.bones?` + ${x.bones} BONES`:''),can?'can':'cant',need(c,x.bones))}
+ {const straw=S.helpers.straw,asg=S.asg||{};let used=0;let rows='';for(let i=1;i<ZONES.length;i++){if(!zoneOpen(i))continue;const n=asg[i]||0;used+=n;rows+=`<div class="wo"><span>${ZONES[i].n}</span><button class="item wob" data-asg="${i}" data-d="-1" ${n<=0?'disabled':''}>-</button><b>${n}</b><button class="item wob" data-asg="${i}" data-d="1">+</button></div>`}
+  TB.help=`<div class="fpanel"><div class="fh"><b>Work orders</b><span>Send straw children to work a field. They feed its brazier if it is lit, or walk home.</span></div><div class="wo"><span>The Moor</span><b style="grid-column:2/5">${Math.max(0,straw-used)} of ${straw}</b></div>${rows||'<div class="wo"><span style="color:var(--dim)">Open a field to send workers there.</span></div>'}</div>`+TB.help}
  for(const c of CHARMS){const own=ch(c.k),can=!own&&S.bones>=c.b;TB.charm+=card(`data-c="${c.k}"`,!can,c.n,'',c.d,own?'WEARING':c.b+' BONES',own?'done':can?'can':'cant',need(0,c.b))}
  ZONES.forEach((Z,i)=>{if(!Z.key)return;const H=HAUNT[i];
-  if(!S.keys[i]){const prev=i===1||S.keys[i-1],can=prev&&S.bank>=Z.key.c&&S.bones>=Z.key.b;TB.keys+=`<div class="sec">${Z.n}<span>${prev?'Locked':'Behind the gate before it'}</span></div>`;TB.keys+=card(`data-k="${i}"`,!can,'Key: '+Z.n,'',prev?`Glints there are worth about ${Z.v} each. ${Z.rule} At night, ${H.n} hunts there.`:'Open the gate before it first.',fmt(Z.key.c)+(Z.key.b?` + ${Z.key.b} BONES`:''),can?'can':prev?'cant':'lock',prev?need(Z.key.c,Z.key.b):'');return}
-  TB.keys+=`<div class="sec">${Z.n}<span>Open · ${Z.rule}</span></div>`;
-  TB.keys+=`<div class="item haunt"><div class="ih"><b>${H.n}</b><span class="lv">HUNTS AT NIGHT</span></div><small>${H.ab}</small><div class="cr"><span class="c">${S.ctr&&S.ctr[H.ctr]?'WARDED: '+H.cn.toUpperCase():'COUNTER: '+H.cn.toUpperCase()}</span></div></div>`;
-  const bc=Math.ceil(Z.key.c*1.2+60),bb=Z.key.b+2;if(S.braz&&S.braz[i])TB.keys+=card('',true,'Brazier','<span class="lv">LIT</span>','Feed it instead of walking home. Its helpers use it too. Its light keeps '+H.n+' back until it burns down in the dark.','LIT','done');else{const can=S.bank>=bc&&S.bones>=bb;TB.keys+=card(`data-br="${i}"`,!can,'Brazier','','A fire in the second room. Feed it instead of walking home, and its helpers use it too. It is not safe, and it dies when the lanterns are all out.',fmt(bc)+' + '+bb+' BONES',can?'can':'cant',need(bc,bb))}
-  const cc=ctrCost(i);if(S.ctr&&S.ctr[H.ctr])TB.keys+=card('',true,H.cn,'<span class="lv">OWNED</span>',H.cd,'OWNED','done');else{const can=S.bank>=cc[0]&&S.bones>=cc[1];TB.keys+=card(`data-ct="${i}"`,!can,H.cn,'',H.cd,fmt(cc[0])+' + '+cc[1]+' BONES',can?'can':'cant',need(cc[0],cc[1]))}
-  {const R=RELIC[i],n=relN(i);TB.keys+=`<div class="item haunt" style="background:#14110a;border-color:#4a3a1a"><div class="ih"><b style="color:#e8c890">${R.many}</b><span class="pips">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span></div><small>One in each room, awake only in the dark. Greed multiplies what each one pays. Each one: ${R.each} All three: ${R.all}</small><div class="cr"><span class="c" style="color:#e8c890">${n>=3?'ALL TAKEN':n+' OF 3 TAKEN'}</span></div></div>`}
-  const wn=(S.ward&&S.ward[i])||0;if(wn>=2)TB.keys+=card('',true,'Ward lamps','<span class="pips"><i class="on"></i><i class="on"></i></span>','Both ward lamps burn. Nothing of this field comes into their light, even in the dark. The tall one respects them until the fire is embers.','BOTH LIT','done');else{const wc=wardCost(i,wn),can=S.bank>=wc[0]&&S.bones>=wc[1];TB.keys+=card(`data-wd="${i}"`,!can,'Ward lamp '+(wn+1)+' of 2',`<span class="pips"><i class="${wn>0?'on':''}"></i><i></i></span>`,(wn?'A second ward in the deepest room.':'A pale lamp in the second room.')+' Nothing of this field comes into its light, even in the dark. The tall one respects it until the fire is embers.',fmt(wc[0])+' + '+wc[1]+' BONES',can?'can':'cant',need(wc[0],wc[1]))}
+  const mini=(attrs,dis,title,price,state,sub)=>`<button class="item mini ${state}" ${attrs} ${dis?'disabled':''}><b>${title}</b><small>${sub}</small><span class="c">${price}</span></button>`;
+  if(!S.keys[i]){const prev=i===1||S.keys[i-1],can=prev&&S.bank>=Z.key.c&&S.bones>=Z.key.b;TB.keys+=`<div class="fpanel locked"><div class="fh"><b>${Z.n}</b><span>${prev?`Glints about ${Z.v} each. ${Z.rule} Hunted by ${H.n}.`:'Open the gate before it first.'}</span></div><div class="frow">${mini(`data-k="${i}"`,!can,'Gate key',fmt(Z.key.c)+(Z.key.b?` + ${Z.key.b} BONES`:''),can?'can':prev?'cant':'lock',prev?need(Z.key.c,Z.key.b)||'Opens the field.':'Locked')}</div></div>`;return}
+  const n=relN(i),R=RELIC[i],bc=Math.ceil(Z.key.c*1.2+60),bb=Z.key.b+2,cc=ctrCost(i),wn=(S.ward&&S.ward[i])||0,owned=S.ctr&&S.ctr[H.ctr];
+  let row='';
+  row+=S.braz&&S.braz[i]?mini('',true,'Brazier','LIT','done','Feed it out here.'):mini(`data-br="${i}"`,!(S.bank>=bc&&S.bones>=bb),'Brazier',fmt(bc)+' + '+bb+' BONES',S.bank>=bc&&S.bones>=bb?'can':'cant','A fire to feed out here. Not safe.');
+  row+=owned?mini('',true,H.cn,'OWNED','done','Counters '+H.n+'.'):mini(`data-ct="${i}"`,!(S.bank>=cc[0]&&S.bones>=cc[1]),H.cn,fmt(cc[0])+' + '+cc[1]+' BONES',S.bank>=cc[0]&&S.bones>=cc[1]?'can':'cant','Counters '+H.n+'.');
+  if(wn>=2)row+=mini('',true,'Ward lamps 2/2','BOTH LIT','done','Hunters stay out of their light.');else{const wc=wardCost(i,wn),can=S.bank>=wc[0]&&S.bones>=wc[1];row+=mini(`data-wd="${i}"`,!can,'Ward lamp '+(wn+1)+'/2',fmt(wc[0])+' + '+wc[1]+' BONES',can?'can':'cant','Hunters stay out of its light.')}
+  TB.keys+=`<div class="fpanel"><div class="fh"><b>${Z.n}</b><span>${Z.rule}</span></div><div class="hl"><b>${H.n}</b> hunts here at night. ${H.ab} <i>${owned?'You own its counter: '+H.cn+'.':'Its counter: '+H.cn+'.'}</i></div><div class="frow">${row}</div><div class="hl rel">${R.many}: <b>${n} of 3</b> taken. One in each room, awake only in the dark (look for the beam). ${n>=3?R.all:'Each: '+R.each}</div></div>`;
  });
+
  const tabs=[['tools','Tools','Things you carry. Each one makes the walk shorter.'],['help','Helpers','They gather while you walk, and feed the fire for you.'],['charm','Bone charms','Paid in bones. Once you wear one, you keep it.'],['keys','Fields','Each field has three rooms. The deeper rooms pay double, then four times. Each field has its own hunter at night, and its own way to keep it off.']];
  const cnt=k=>(TB[k].match(/item can"/g)||[]).length;
  $('shopTabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${shopTab===k?'on':''}"><u>${tabs.findIndex(x=>x[0]===k)+1}</u> ${n}${cnt(k)?`<em>${cnt(k)}</em>`:''}</button>`).join('');
@@ -823,13 +843,14 @@ function renderShop(){
 $('shopTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;shopTab=b.dataset.tab;tone(520,.1,'sine',.03);renderShop()};
 $('shopGrid').onclick=e=>{const b=e.target.closest('.item');if(!b||b.disabled||b.classList.contains('haunt'))return;
  if(b.dataset.bell){closeShop();lightsOut();return}
+ if(b.dataset.asg){const i=+b.dataset.asg,d=+b.dataset.d;S.asg=S.asg||{};let used=0;for(const k in S.asg)if(zoneOpen(+k))used+=S.asg[k];if(d>0&&used>=S.helpers.straw){msg('No straw children left on the moor.','Buy more in the Helpers tab.',1800);return}S.asg[i]=Math.max(0,(S.asg[i]||0)+d);assignHelpers();tone(d>0?660:440,.12,'sine',.04);save();renderShop();return}
  if(b.dataset.u){const u=UPG.find(x=>x.k===b.dataset.u),c=uCost(u);if(S.bank<c)return;S.bank-=c;S.upg[u.k]=lv(u.k)+1}
  else if(b.dataset.h){const x=HELP.find(y=>y.k===b.dataset.h),c=hCost(x);if(S.bank<c||S.bones<x.bones)return;S.bank-=c;S.bones-=x.bones;S.helpers[x.k]++;syncHelpers()}
  else if(b.dataset.c){const c=CHARMS.find(y=>y.k===b.dataset.c);if(S.bones<c.b)return;S.bones-=c.b;S.charm[c.k]=1}
  else if(b.dataset.br){const i=+b.dataset.br,Z=ZONES[i],bc=Math.ceil(Z.key.c*1.2+60),bb=Z.key.b+2;if(S.bank<bc||S.bones<bb)return;S.bank-=bc;S.bones-=bb;S.braz=S.braz||{};S.braz[i]=1;bell(196,.1);msg('A brazier is lit in '+Z.n+'.','Feed it instead of walking all the way home.',3500)}
  else if(b.dataset.ct){const i=+b.dataset.ct,H=HAUNT[i],cc=ctrCost(i);if(S.bank<cc[0]||S.bones<cc[1])return;S.bank-=cc[0];S.bones-=cc[1];S.ctr=S.ctr||{};S.ctr[H.ctr]=1;bell(220,.1);msg(H.cn+'.',H.cd,4200)}
  else if(b.dataset.wd){const i=+b.dataset.wd,wn=(S.ward&&S.ward[i])||0,wc=wardCost(i,wn);if(S.bank<wc[0]||S.bones<wc[1])return;S.bank-=wc[0];S.bones-=wc[1];S.ward=S.ward||{};S.ward[i]=wn+1;bell(294,.1);msg('A ward lamp is lit in '+ZONES[i].n+'.','Nothing of that field comes into its light.',3500)}
- else if(b.dataset.k){const i=+b.dataset.k,Z=ZONES[i];if(S.bank<Z.key.c||S.bones<Z.key.b)return;S.bank-=Z.key.c;S.bones-=Z.key.b;S.keys[i]=1;syncGates();for(let k=0;k<Z.count;k++)spawnItem(i);bell(165,.1);msg('The gate to '+Z.n+' swings open.',Z.rule,3200)}
+ else if(b.dataset.k){const i=+b.dataset.k,Z=ZONES[i];if(S.bank<Z.key.c||S.bones<Z.key.b)return;S.bank-=Z.key.c;S.bones-=Z.key.b;S.keys[i]=1;syncGates();assignHelpers();for(let k=0;k<Z.count;k++)spawnItem(i);bell(165,.1);msg('The gate to '+Z.n+' swings open.',Z.rule,3200)}
  [392,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.45,'sine',.05),i*70));save();renderShop();sackUI()};
 
 // ================= MENU / SETTINGS =================
@@ -853,7 +874,8 @@ $('mute').onclick=e=>{e.stopPropagation();S.set.mute=!S.set.mute;if(master)maste
 
 // ================= INPUT =================
 const keys={};let locked=false,started=false;
-const paused=()=>shopOpen||menuOpen||N.phase==='tally'||!started||winOpen||reelOpen;
+const paused=()=>shopOpen||menuOpen||N.phase==='tally'||!started||winOpen||reelOpen||mapOpen;
+let mapOpen=false;
 function capture(){if(TOUCH||!started||shopOpen||menuOpen||N.phase==='tally')return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function releaseMouse(){if(document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&started&&!shopOpen&&!menuOpen&&N.phase!=='tally')openMenu()});
@@ -861,7 +883,7 @@ $('start').onclick=()=>{started=true;$('start').style.display='none';ac();captur
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Escape'){if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen)interact();if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(mapOpen){closeMap();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const tch={move:null,look:null,mx:0,mz:0,run:false};
@@ -877,6 +899,7 @@ function interact(){if(shopOpen){closeShop();return}if(N.phase==='tally')return;
  else if(near==='door'){setDoor(!W.doorOpen);if(!W.doorOpen&&inHouse()&&N.phase==='work')msg('The door is barred.','The night is still young. Open it again when you are ready.',2400)}
  else if(near==='heart')takeHeart();
  else if(near==='bed'){if(N.phase!=='work'&&safeInside())sleepNow()}
+ else if(near==='map')openMap();
  else if(near&&near.rq)openReliquary(near.rq);
  else if(near&&near.cd)openCottage(near.cd);
  else if(near&&near.relic)claimRelic(near.relic);
@@ -918,7 +941,7 @@ function updPlayer(dt,t){
   if(it.st===1&&it.res===P){const tx=P.x-Math.sin(P.yaw)*.5,tz=P.z-Math.cos(P.yaw)*.5,ty=y-.45;const k=Math.min(1,dt*10);it.x+=(tx-it.x)*k;it.z+=(tz-it.z)*k;it.y+=(ty-it.y)*k;
    it.ft=(it.ft||0)+dt;if(it.ft>1.1||Math.hypot(tx-it.x,tz-it.z,ty-it.y)<.4){it.st=2;
     if(it.kind==='bone'){S.bones++;tone(300,.25,'triangle',.06,.005,1.6);P.sack.push({b:1,v:0});popCross('+1 BONE','#e8e2d0',16)}
-    else{P.chain=P.ct>0?P.chain+1:1;P.ct=2.6+(cu('hymn')?.6:0);P.bestChain=Math.max(P.bestChain||0,P.chain);const v=it.v*streakMul()*cuMul('tooth');P.sack.push({v,g:it.gold});chime(P.chain);popCross('+'+fmt(v),it.gold?'#ff9a3a':null,it.gold?26:14+Math.min(8,P.chain/2));if(it.gold){bell(523,.08);setTimeout(()=>bell(784,.07),120);popCross('GOLDEN','#ffb040',24);W.shake=.15;$('fullglow').style.opacity=.6}if(P.chain%10===0){bell(330+P.chain*4,.06);popCross('STREAK '+P.chain+'!','#ffb070',20)}}
+    else{P.chain=P.ct>0?P.chain+1:1;P.ct=2.6+(cu('hymn')?.6:0);P.bestChain=Math.max(P.bestChain||0,P.chain);const v=it.v*streakMul()*cuMul('tooth');P.sack.push({v,g:it.gold});N.pick=N.pick||{};N.pick[it.zi]=(N.pick[it.zi]||0)+1;chime(P.chain);popCross('+'+fmt(v),it.gold?'#ff9a3a':null,it.gold?26:14+Math.min(8,P.chain/2));if(it.gold){bell(523,.08);setTimeout(()=>bell(784,.07),120);popCross('GOLDEN','#ffb040',24);W.shake=.15;$('fullglow').style.opacity=.6}if(P.chain%10===0){bell(330+P.chain*4,.06);popCross('STREAK '+P.chain+'!','#ffb070',20)}}
     P.scoopKick=1;if(P.sack.length>=cap){bagFull()}
     sackUI(true)}}}
  P.ct-=dt;if(P.ct<=0&&P.chain){if(P.chain>=5)tone(200,.3,'triangle',.03,.005,.6);P.chain=0}
@@ -933,6 +956,7 @@ function updPlayer(dt,t){
  else if(effNear())near='heart';
  else if(Math.hypot(P.x-W.nbellPos.x,P.z-W.nbellPos.z)<2.2)near='nbell';
  else if(inHouse()&&Math.hypot(P.x+2.9,P.z+15)<1.9)near='bed';
+ else if(inHouse()&&Math.hypot(P.x-3.4,P.z+11.6)<1.5)near='map';
  else if(Math.abs(P.x)<2.2&&Math.abs(P.z-H.z1)<2)near='door';
  else{for(let i=1;i<ZONES.length;i++){if(zoneOpen(i))continue;const G=gates[i];if(Math.hypot(P.x-G.x,P.z-G.z)<3.4){near={gate:i};break}}
   if(!near)for(let bi=0;bi<basins.length;bi++)if(Math.hypot(P.x-basins[bi].x,P.z-basins[bi].z)<1.7){near={basin:bi};break}
@@ -948,6 +972,7 @@ function updPlayer(dt,t){
  else if(near&&near.relic){const R=RELIC[near.relic.zi];pr.textContent=relAwake()?E+': TAKE THE '+R.one.toUpperCase():'THE '+R.one.toUpperCase()+' SLEEPS. IT WAKES WHEN THE LANTERNS GO OUT';pr.style.display='block'}
  else if(near&&near.cd){pr.textContent=E+(near.cd.open?': CLOSE THE DOOR':': OPEN THE DOOR');pr.style.display='block'}
  else if(near==='bed'){pr.textContent=N.phase==='work'?'THE BELL HAS NOT RUNG YET':safeInside()?E+': SLEEP (END THE NIGHT)':'BAR THE DOOR BEFORE YOU SLEEP';pr.style.display='block'}
+ else if(near==='map'){pr.textContent=E+': LOOK AT THE MAP AND THE LEDGER';pr.style.display='block'}
  else if(near==='heart'){pr.textContent=E+": TAKE THE EFFIGY'S HEART";pr.style.display='block'}
  else if(near){pr.textContent=ZONES[near.gate].n.toUpperCase()+': LOCKED';pr.style.display='block'}else pr.style.display='none';
 }
@@ -987,7 +1012,7 @@ function hud(){
  const lo=fl?FIRE[fl-1][0]:0,hi=fl<FIRE.length?FIRE[fl][0]:1;$('fireBar').firstElementChild.style.width=(fl<FIRE.length?Math.min(100,(S.life-lo)/(hi-lo)*100):100)+'%';
  $('nightN').textContent='Night '+S.night;
  const night=N.phase==='out'||N.phase==='dark';
- if(N.phase==='work'){const left=Math.max(0,workLen()-N.t);const fr=left/workLen();$('clockBar').style.visibility='hidden';$('clockS').textContent=fr>.66?'The night is young.':fr>.36?'The moon is climbing.':fr>.14?'The wind is turning.':'The Keeper is reaching for the bell.'}
+ if(N.phase==='work'){const left=Math.max(0,workLen()-N.t);const fr=left/workLen();$('clockBar').style.visibility='visible';$('clockBar').firstElementChild.style.width=(fr*100)+'%';$('clockS').textContent=fr>.66?'The night is young.':fr>.36?'The moon is climbing.':fr>.14?'The wind is turning.':'The Keeper is reaching for the bell.'}
  else if(N.phase==='out'){$('clockBar').style.visibility='visible';const n=posts.filter(p=>p.lit).length;$('clockBar').firstElementChild.style.width=(n/posts.length*100)+'%';$('clockS').textContent=`${n} lanterns still lit. Stay out for greed, or bar the door.`}
  else if(N.phase==='dark'){$('clockBar').firstElementChild.style.width='0%';$('clockS').textContent='Only the house is safe. It is getting faster.'}
  if(P.chain>=2){$('streak').style.display='block';$('streakN').textContent=`STREAK ${P.chain}  x${streakMul().toFixed(2)}`;$('streak').querySelector('i').style.width=Math.max(0,P.ct/2.6*100)+'%'}else $('streak').style.display='none';
@@ -1088,12 +1113,13 @@ function upd12(dt,t,live){
  if(Math.random()<dt*(N.phase==='dark'?3:8)){const i=smoke.i++%smokeN;smG.attributes.position.setXYZ(i,(Math.random()-.5)*.6,2+W.fs*1.4,(Math.random()-.5)*.6);smoke.v[i*3]=.25+Math.random()*.3;smoke.v[i*3+1]=.9+Math.random()*.6;smoke.v[i*3+2]=(Math.random()-.5)*.3;smoke.life[i]=7}
  const sp=smG.attributes.position;for(let i=0;i<smokeN;i++){if(smoke.life[i]>0){smoke.life[i]-=dt;sp.setXYZ(i,sp.getX(i)+smoke.v[i*3]*dt,sp.getY(i)+smoke.v[i*3+1]*dt,sp.getZ(i)+smoke.v[i*3+2]*dt)}else sp.setXYZ(i,0,-80,0)}sp.needsUpdate=true;
  // analog horror: the tape starts when the bell rings
- const night=N.phase==='out'||N.phase==='dark';$('vhs').style.display=night?'block':'none';
- if(night&&live){FX.tape+=dt;const ss=Math.floor(FX.tape),hh=String(Math.floor(ss/3600)).padStart(2,'0'),mm=String(Math.floor(ss/60)%60).padStart(2,'0'),sc=String(ss%60).padStart(2,'0');
-  $('vhsA').textContent=(Math.floor(t*1.5)%2?'\u25CF REC':'\u25B6 PLAY');$('vhsB').textContent=`NIGHT ${String(S.night).padStart(2,'0')}  ${hh}:${mm}:${sc}`;
+ const night=N.phase==='out'||N.phase==='dark';$('vhs').style.display=started&&N.phase!=='tally'?'block':'none';
+ if(live&&started){FX.tape+=dt;const ss=Math.floor(FX.tape),hh=String(Math.floor(ss/3600)).padStart(2,'0'),mm=String(Math.floor(ss/60)%60).padStart(2,'0'),sc=String(ss%60).padStart(2,'0');
+  $('vhsA').textContent=(Math.floor(t*1.2)%2?'\u25CF':'\u00A0\u00A0')+' REC';$('vhsB').textContent=`NIGHT ${String(S.night).padStart(2,'0')}  ${hh}:${mm}:${sc}`}
+ if(night&&live){
   FX.bcT-=dt;if(FX.bcT<=0){FX.bcT=22+Math.random()*25;broadcast()}
   if(T.on&&N.phase==='dark'){FX.subT-=dt;if(FX.subT<=0){FX.subT=6+Math.random()*9;subFlash()}}}
- if(!night)FX.tape=0;
+ if(N.phase==='tally')FX.tape=0;
 }
 // ================= v13: BASINS, FLYING GLINTS, COTTAGES, BAR =================
 const basins=[];
@@ -1130,7 +1156,7 @@ function updMoon(dt){const tf=N.phase==='work'?Math.min(1,N.t/workLen()):1;MOON.
  const az=MOON.az+.45-.75*e,el=.03+(MOON.el+.12-.03)*e,R=440;const v=tmpV.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(R);
  MOON.sp.position.copy(cam.position).add(v);MOON.gl.position.copy(MOON.sp.position);
  const red=N.phase==='dark'?1:0;MOON.sp.material.color.setRGB(1,1-.35*red,1-.45*red);MOON.gl.material.color.setRGB(.78+.2*red,.82-.3*red,.88-.4*red)}
-function upd13(dt,t,live){updVibe(dt);if(live)updHearts(dt);updWards(dt,t);updRoots(dt,t);updRelics(dt,t);if(live)updHaunts(dt,t);else HF.f*=.9;updBraziers(dt,t);updMoon(dt);updJS(dt,t);if(live)updCotSpook();updBasins(dt,t);updFly(dt,t);updBar(dt);updCottages(dt);if(W.candle)W.candle.intensity=4+Math.sin(t*11)*.4+Math.random()*.3}
+function upd13(dt,t,live){updVibe(dt);updDark(dt);if(live){updTasks();markSeen();updWhis(dt)}if(live)updHearts(dt);updWards(dt,t);updRoots(dt,t);updRelics(dt,t);if(live)updHaunts(dt,t);else HF.f*=.9;updBraziers(dt,t);updMoon(dt);updJS(dt,t);if(live)updCotSpook();updBasins(dt,t);updFly(dt,t);updBar(dt);updCottages(dt);if(W.candle)W.candle.intensity=4+Math.sin(t*11)*.4+Math.random()*.3}
 function updRate(dt){HR.t+=dt;if(HR.t>=10){const r=HR.acc/HR.t;HR.rate=HR.rate?HR.rate*.7+r*.3:r;S.hRate=HR.rate;HR.acc=0;HR.t=0}
  const hr=(HR.rate||S.hRate||0)*60;$('hRate').textContent=helpers.length?(hr>0?`Helpers (${helpers.length}): +${fmt(hr)} remnants a minute`:`Helpers (${helpers.length}): working`):''}
 function offline(){const el=Math.min(8*3600,(Date.now()-(S.lastT||Date.now()))/1000);if(el>60&&S.hRate>0&&helpers.length){const g=S.hRate*el*(cu('letter')?.75:.5);feed(g,1);N.haul=0;setTimeout(()=>msg('While you were away','the helpers fed the fire '+fmt(g)+'.',5000),3500)}}
@@ -1141,7 +1167,7 @@ const CURIOS=[['tooth','A milk tooth','Every glint you pick up is worth 10% more
  ['hair','A lock of red hair','Helpers bring back 15% more.'],['watch','A stopped pocket watch','The lanterns go out a little slower.'],['letter','A sealed letter','Helpers do more while you are away.']];
 const cu=k=>!!(S.cur&&S.cur[k]);const cuMul=k=>cu(k)?({tooth:1.1,soldier:1.1,hair:1.15,clapper:1.1,eye:1.15}[k]||1):1;
 let reelOpen=false;const SYM={G:['\u25C6','#ffd27a'],B:['\u2715','#e8e2d0'],C:['\u2726','#9fe0a0'],S:['\u2620','#ff5a4a']};
-function openReliquary(ct){if(ct.night===S.night){thud(.05,400,.15);msg('Empty.','It fills again tomorrow night.',1800);return}ct.night=S.night;ct.rg.material.opacity=.05;
+function openReliquary(ct){if(ct.night===S.night){thud(.05,400,.15);msg('Empty.','It fills again tomorrow night.',1800);return}N.rq=(N.rq||0)+1;ct.night=S.night;ct.rg.material.opacity=.05;
  const fl=fireLv(),V=10*Math.pow(1+fl,1.6),r=Math.random(),missing=CURIOS.filter(c=>!cu(c[0]));let res,out,txt;
  if(r<.12){res='GGG';out={g:V*6};txt='THREE GLINTS'}else if(r<.47){res=shuffle2('GG','BCS');out={g:V*1.5};txt='TWO GLINTS'}
  else if(r<.62){const three=Math.random()<.25;res=three?'BBB':shuffle2('BB','GCS');out={b:three?6:2+Math.floor(Math.random()*3)};txt=three?'THREE BONES':'BONES'}
@@ -1268,7 +1294,7 @@ function updHaunts(dt,t){let hf=0;const night=N.phase==='out'||N.phase==='dark';
  for(let i=1;i<HS.length;i++){const h=HS[i];
   if(!night||!zoneOpen(i)||caughtT){if(h.on&&!caughtT){h.on=false;h.g.visible=false;if(h.g.userData.ripple)h.g.userData.ripple.visible=false}continue}
   const inZ=pz===i;
-  if(!h.on){if(inZ){hSpawn(h);if(h.told!==S.night){h.told=S.night;msg(HAUNT[i].n+' is out.',HAUNT[i].ab,5200);tone(110,1.6,'sawtooth',.05,.01,.6)}}else continue}
+  if(!h.on){if(inZ){hSpawn(h);if(h.told!==S.night){h.told=S.night;msg(HAUNT[i].n+' is out.',HAUNT[i].ab+(hasCtr(i)?' You carry its counter: '+HAUNT[i].cn+'.':' Its counter is '+HAUNT[i].cn+', sold in the Fields tab.'),6000);tone(110,1.6,'sawtooth',.05,.01,.6)}}else continue}
   const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz)||1;h.held=0;
   const safe=safeInside()||!inZ;
   if(i===1){// hound: it hears, it warns, it comes, it crouches, it lunges
@@ -1363,7 +1389,7 @@ for(let i=1;i<ZONES.length;i++)[25,64,96].forEach((al,n)=>{const pp=(hash(i*13+n
  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.25,.6,40,6,1,true),new THREE.MeshBasicMaterial({color:R.col,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));beam.position.y=20;g.add(beam);
  RELICS.push({zi:i,n,x,z,g,gl,beam})});
 function updRelics(dt,t){const aw=relAwake();for(const r of RELICS){const has=relHas(r),open=zoneOpen(r.zi);r.g.visible=open&&!has;if(!r.g.visible)continue;r.beam.visible=aw;r.beam.material.opacity=.07+Math.sin(t*2+r.n)*.03;r.gl.material.opacity=aw?.6+Math.sin(t*5+r.x)*.2:.08;r.gl.scale.setScalar(aw?2.2+Math.sin(t*3)*.3:1)}}
-function claimRelic(r){if(!relAwake()||relHas(r))return;const Z=ZONES[r.zi],R=RELIC[r.zi];S.rel=S.rel||{};S.rel[r.zi]=(S.rel[r.zi]||0)|(1<<r.n);
+function claimRelic(r){if(!relAwake()||relHas(r))return;N.relT=(N.relT||0)+1;const Z=ZONES[r.zi],R=RELIC[r.zi];S.rel=S.rel||{};S.rel[r.zi]=(S.rel[r.zi]||0)|(1<<r.n);
  const pay=Z.v*45*[1,2,4][r.n]*N.greed,bn=3*(r.n+1);S.bank+=pay;S.life+=pay;S.bones+=bn;bumpBank();
  [262,330,392,523,659].forEach((f,k)=>setTimeout(()=>bell(f,.07),k*110));popCross('+'+fmt(pay)+(N.greed>1.01?'  (GREED x'+N.greed.toFixed(2)+')':''),'#ffd690',26);setTimeout(()=>popCross('+'+bn+' BONES','#e8dcc0',18),300);
  const n=relN(r.zi);msg(n>=3?'The last '+R.one+'.':'You take the '+R.one+'. '+n+' of 3.',n>=3?R.all:'Each one: '+R.each+' But something heard you.',4600);
@@ -1379,7 +1405,7 @@ function wound(i){P.hp--;P.iv=1.6;const h=HS[i];const dx=P.x-h.x,dz=P.z-h.z,d=Ma
  h.woundT=2.5;$('redflash').style.opacity=.75;setTimeout(()=>$('redflash').style.opacity=0,160);W.shake=.6;thud(.4,300,.4);tone(110,.6,'sawtooth',.08,.002,.5);growl(.12);
  P.yaw=Math.atan2(-(h.x-P.x),-(h.z-P.z));
  msg(HAUNT[i].n+' wounds you.',P.hp>1?P.hp+' hearts left. The next ones hurt the same.':'One heart left. The next one takes you.',2600);heartsUI()}
-function heartsUI(){const m=maxHp();if(P.hp>m)P.hp=m;let h='';for(let k=0;k<m;k++)h+=k<P.hp?'&#9829;':'<i>&#9829;</i>';const e=$('hearts');if(e.innerHTML!==h)e.innerHTML=h;e.style.visibility=(N.phase==='out'||N.phase==='dark'||P.hp<m)?'visible':'hidden'}
+function heartsUI(){const m=maxHp();if(P.hp>m)P.hp=m;let h='';for(let k=0;k<m;k++)h+=k<P.hp?'&#9829;':'<i>&#9829;</i>';const e=$('hearts');if(e.innerHTML!==h)e.innerHTML=h;e.style.display='none';const e2=$('hearts2'),h2=h+'<small>HEARTS · HUNTERS CAN WOUND YOU '+m+' TIMES</small>';if(e2.innerHTML!==h2)e2.innerHTML=h2}
 function updHearts(dt){P.iv=Math.max(0,(P.iv||0)-dt);if(P.hp==null)P.hp=maxHp();heartsUI();
  // a red arrow at the edge points to a field hunter that is coming for you
  let best=null,bd=1e9;for(let i=1;i<HS.length;i++){const h=HS[i];if(!h||!h.on||!h.g.visible&&i!==3)continue;const hunting=(i===1&&h.st&&h.st!=='idle')||(i!==1&&zoneAt(P.x,P.z)===i);if(!hunting)continue;const d=Math.hypot(h.x-P.x,h.z-P.z);if(d<bd&&d<40){bd=d;best=h}}
@@ -1387,7 +1413,51 @@ function updHearts(dt){P.iv=Math.max(0,(P.iv||0)-dt);if(P.hp==null)P.hp=maxHp();
  const a=Math.atan2(best.x-P.x,best.z-P.z),rel=a-(P.yaw+Math.PI);const r=Math.min(innerWidth,innerHeight)*.38;e.style.display='block';
  e.style.transform=`translate(-50%,-50%) translate(${Math.sin(-rel)*r}px,${-Math.cos(-rel)*r}px) rotate(${-rel}rad)`;e.style.opacity=.5+Math.max(0,1-bd/40)*.5}
 $('mSave').onclick=()=>{save();const d=new Date();$('mSaveS').textContent='Saved at '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.'};
+$('mapP').onclick=e=>{if(e.target.id==='mapP')closeMap()};
 $('mQuit').onclick=()=>{save();$('mSaveS').textContent='Saved. Closing...';setTimeout(()=>location.reload(),300)};
+
+// ================= v24: DARK NIGHTS, LEDGER, MAP, WHISPERS =================
+// the dark really gets dark
+function updDark(dt){const lit=posts.filter(p=>p.lit).length/posts.length;const k=N.phase==='work'||N.phase==='tally'?1:N.phase==='out'?.25+.75*lit:.08;W0.dk=(W0.dk==null?1:W0.dk)+(k-(W0.dk==null?1:W0.dk))*Math.min(1,dt*.7);const dk=W0.dk;
+ if(W0.hemi)W0.hemi.intensity=1.05*(.1+.9*dk);scene.fog.density*=1+(1-dk)*.9;scene.fog.color.multiplyScalar(.35+.65*dk);if(W0.sky)W0.sky.material.color.multiplyScalar(.18+.82*dk);postMat.uniforms.tint.value.multiplyScalar(.55+.45*dk)}
+// the keeper's ledger: three small tasks a night
+const TASKS=[
+ {id:'haul',f:()=>{const g=Math.max(50,Math.round(Math.max(S.life*.04,60)/10)*10);return{txt:'Feed the fire '+fmt(g)+' tonight',goal:g,get:()=>N.haul}}},
+ {id:'greed',f:()=>{const g=+(1.3+Math.min(1.2,S.night*.08)).toFixed(1);return{txt:'Reach greed x'+g.toFixed(1),goal:g,get:()=>N.bestGreed}}},
+ {id:'field',ok:()=>Object.keys(S.keys).length>0,f:()=>{const op=[1,2,3,4].filter(i=>zoneOpen(i));const i=op[Math.floor(Math.random()*op.length)],g=10+op.length*5;return{txt:'Gather '+g+' glints in '+ZONES[i].n,goal:g,get:()=>(N.pick||{})[i]||0}}},
+ {id:'moor',ok:()=>!Object.keys(S.keys).length,f:()=>({txt:'Gather 40 glints on the moor',goal:40,get:()=>(N.pick||{})[0]||0})},
+ {id:'rq',f:()=>({txt:'Open 2 reliquaries in the cottages',goal:2,get:()=>N.rq||0})},
+ {id:'relic',ok:()=>RELICS.some(r=>zoneOpen(r.zi)&&!relHas(r)),f:()=>({txt:'Take a relic from a field after dark',goal:1,get:()=>N.relT||0})},
+ {id:'late',f:()=>({txt:'Stay out until fewer than 8 lanterns burn',goal:1,get:()=>(N.phase==='out'||N.phase==='dark')&&!inHouse()&&posts.filter(p=>p.lit).length<8?1:0})},
+ {id:'streak',f:()=>{const g=12+Math.min(28,S.night*2);return{txt:'Make a streak of '+g,goal:g,get:()=>P.bestChain||0}}}];
+function makeTasks(){const pool=TASKS.filter(t=>!t.ok||t.ok());const pick=[];while(pick.length<3&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}N.tasks=pick.map(t=>Object.assign({id:t.id,done:false},t.f()));N.taskNight=S.night}
+function updTasks(){if(!N.tasks||N.taskNight!==S.night)makeTasks();let done=0;for(const t of N.tasks){if(!t.done&&t.get()>=t.goal){t.done=true;const bn=2+Math.floor(S.night/3),rm=Math.max(30,S.life*.02);S.bones+=bn;S.bank+=rm;S.life+=rm;bumpBank();[523,659,784].forEach((f,k)=>setTimeout(()=>bell(f,.06),k*90));popCross('TASK DONE: +'+bn+' BONES, +'+fmt(rm),'#c8e8a0',20);msg('Ledger: '+t.txt+'.','Done. The Keeper pays in bones.',2600)}if(t.done)done++}
+ const e=$('tasksL'),txt=N.tasks.map(t=>(t.done?'\u2713 ':'\u25CB ')+t.txt+(t.done?'':' ('+fmt(Math.min(t.goal,t.get()))+'/'+fmt(t.goal)+')')).join('\n');if(e.textContent!==txt){e.textContent=txt;e.style.whiteSpace='pre-line'}}
+// the map in the house: it fills in where you have walked
+const MAPN=80,MAPW=320;S.seen=S.seen||'';let SEEN=new Uint8Array(MAPN*MAPN);try{for(let i=0;i<S.seen.length&&i<SEEN.length;i++)SEEN[i]=S.seen.charCodeAt(i)===49?1:0}catch(e){}
+function markSeen(){const cx=Math.floor((P.x+MAPW/2)/MAPW*MAPN),cz=Math.floor((P.z+MAPW/2)/MAPW*MAPN);let ch=false;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(a*a+b*b>5)continue;const x=cx+a,z=cz+b;if(x<0||z<0||x>=MAPN||z>=MAPN)continue;const i=z*MAPN+x;if(!SEEN[i]){SEEN[i]=1;ch=true}}if(ch&&Math.random()<.05)S.seen=Array.from(SEEN).join('')}
+function openMap(){mapOpen=true;releaseMouse();S.seen=Array.from(SEEN).join('');drawMap();$('mapP').style.display='flex';tone(330,.3,'sine',.04)}
+function closeMap(){mapOpen=false;$('mapP').style.display='none';capture()}
+$('mapClose').onclick=closeMap;
+function drawMap(){const c=$('mapC'),x=c.getContext('2d'),Wd=c.width,sc=Wd/MAPW,toS=(wx,wz)=>[(wx+MAPW/2)*sc,(wz+MAPW/2)*sc];x.fillStyle='#1c1610';x.fillRect(0,0,Wd,Wd);
+ const cs=Wd/MAPN;for(let z=0;z<MAPN;z++)for(let q=0;q<MAPN;q++){if(!SEEN[z*MAPN+q])continue;const wx=(q+.5)/MAPN*MAPW-MAPW/2,wz=(z+.5)/MAPN*MAPW-MAPW/2,zi=zoneAt(wx,wz);x.fillStyle=zi<0?'#2a2218':['#4a4030','#3e3a22','#3a3e48','#2a4440','#4a3228'][zi];x.fillRect(q*cs,z*cs,cs+.5,cs+.5)}
+ x.strokeStyle='#8a7a5a';x.lineWidth=1.5;x.beginPath();x.arc(...toS(0,0),WALL_R*sc,0,7);x.stroke();
+ for(let i=1;i<ZONES.length;i++){const r=ZONES[i].rect,[a,b]=toS(r[0],r[2]),[c2,d]=toS(r[1],r[3]);x.strokeStyle=zoneOpen(i)?'#8a7a5a':'#4a4030';x.setLineDash(zoneOpen(i)?[]:[4,4]);x.strokeRect(a,b,c2-a,d-b);x.setLineDash([]);x.fillStyle='#c8b890';x.font='italic 14px "IM Fell English",serif';x.textAlign='center';const [mx,mz]=toS((r[0]+r[1])/2,(r[2]+r[3])/2);x.fillText(ZONES[i].n+(zoneOpen(i)?'':' (locked)'),mx,mz)
+  if(zoneOpen(i)){[50,80].forEach(dd=>{const [p1,p2]=fieldP(i,dd,-26),[p3,p4]=fieldP(i,dd,26);x.strokeStyle='#6a604a';x.beginPath();x.moveTo(...toS(p1,p2));x.lineTo(...toS(p3,p4));x.stroke()})}}
+ const dot=(wx,wz,col,r=4)=>{const [a,b]=toS(wx,wz);x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ dot(0,0,'#ffa040',7);const H=W.house;{const [a,b]=toS(H.x0,H.z0),[c2,d]=toS(H.x1,H.z1);x.fillStyle='#8a6a40';x.fillRect(a,b,c2-a,d-b)}
+ for(let i=1;i<ZONES.length;i++){const b=W.braziers[i];if(b&&brLit(i))dot(b.x,b.z,'#ff8030',5)}
+ for(const w of WARDS)if(wardLit(w))dot(w.x,w.z,'#a8c8ff',5);
+ for(const r of RELICS){if(!zoneOpen(r.zi))continue;const cx=Math.floor((r.x+MAPW/2)/MAPW*MAPN),cz=Math.floor((r.z+MAPW/2)/MAPW*MAPN);if(relHas(r))dot(r.x,r.z,'#5a5a4a',3);else if(SEEN[cz*MAPN+cx])dot(r.x,r.z,'#ff4030',4)}
+ for(const ct of W.cots)dot(ct.x,ct.z,ct.night===S.night?'#5a4a3a':'#e8c870',3.5);
+ {const [a,b]=toS(P.x,P.z);x.save();x.translate(a,b);x.rotate(-P.yaw);x.fillStyle='#fff';x.beginPath();x.moveTo(0,-7);x.lineTo(5,6);x.lineTo(-5,6);x.fill();x.restore()}
+ let seenN=0;for(const v of SEEN)seenN+=v;$('mapS').textContent=Math.round(seenN/(MAPN*MAPN)*100*2.2)+'% WALKED';
+ $('taskUL').innerHTML=(N.tasks||[]).map(t=>`<li style="color:${t.done?'#a8c890':'var(--ink)'}">${t.done?'\u2713':'\u25CB'} ${t.txt} <span style="color:var(--dim)">${t.done?'done':fmt(Math.min(t.goal,t.get()))+' / '+fmt(t.goal)}</span></li>`).join('')+'<li style="color:var(--dim);margin-top:8px">Each one pays bones and remnants when it is done.</li>';
+ $('mapLegend').innerHTML='<span style="color:#ffa040">\u25CF</span> great fire &nbsp; <span style="color:#ff8030">\u25CF</span> brazier &nbsp; <span style="color:#a8c8ff">\u25CF</span> ward lamp<br><span style="color:#ff4030">\u25CF</span> relic you have seen &nbsp; <span style="color:#e8c870">\u25CF</span> cottage with a full reliquary'}
+// the straw children whisper as you pass
+const WHIS=["You smell like the fire.","We counted you while you slept.","Mother says the moor is hungry. Are you?","Don't look behind you. Too late.","I found a tooth. It isn't mine.","When the lanterns go out, can we borrow your shadow?","We're only straw. You're only warm.","The tall one asked about you. We said nothing. Mostly.","Carry me. My legs are full of crows.","Play with us after the bell.","Your bag is so heavy. Is it bones?","We buried a song. It's still singing.","Hold still. The roots like it when you hold still.","The Keeper used to be one of us.","Why do you have a face?","We gave the hound your name."];
+let whisT=4,whisHide=0;function updWhis(dt){whisT-=dt;whisHide-=dt;if(whisHide<=0)$('whis').style.opacity=0;if(whisT>0)return;for(const w of helpers){if(w.k!=='straw')continue;const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<3.2){whisT=9+Math.random()*10;whisHide=3.4;$('whis').textContent='"'+WHIS[Math.floor(Math.random()*WHIS.length)]+'"';$('whis').style.opacity=1;w.stareT=2.5;whisper();break}}}
+$('mSnd').onclick=()=>{S.set.mute=!S.set.mute;if(master)master.gain.value=vol();syncSet();save();ac()};
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
@@ -1406,7 +1476,7 @@ function frame(now){
 }
 initItems();syncWorld();sackUI();syncSet();moveEffigy();offline();
 requestAnimationFrame(frame);
-window.__hl={tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI};
+window.__hl={tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
 }
 </script>
 </body>
