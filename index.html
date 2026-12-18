@@ -202,7 +202,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
   <h1>Hollow Lantern</h1>
   <p class="tag">Feed the fire. Come home before the dark.</p>
   <div class="go" id="go">CLICK TO BEGIN</div>
-  <p class="hint">W A S D &nbsp;·&nbsp; MOUSE &nbsp;·&nbsp; ESC FOR EVERYTHING ELSE</p>
+  <p class="hint">CLICK ANYWHERE FOR SOUND &nbsp;·&nbsp; W A S D &nbsp;·&nbsp; MOUSE &nbsp;·&nbsp; ESC FOR EVERYTHING ELSE</p>
 </div></div>
 <div id="tip"></div>
 <div class="panel" id="howP" style="z-index:30"><div class="box"><header><h2>How it works</h2><button class="close" id="howX">BACK</button></header><div class="how"><div><b>The great fire</b><span>The fire in the middle of the village. Feed it glints. It pays you remnants and grows. Feed it to 5M and the wicker effigy burns.</span></div><div><b>Glints</b><span>The glowing bits on the ground. Walk into them. Golden ones are worth far more.</span></div><div><b>Satchel</b><span>What you can carry (bottom left). When it is full, go feed the fire. The Keeper sells a deeper one.</span></div><div><b>Remnants</b><span>What the fire pays you (top right). Spend them with the Keeper.</span></div><div><b>Bones</b><span>Rarer. Found on the ground, in relics and in the ledger. They buy bone charms, which you keep.</span></div><div><b>The Keeper</b><span>The robed figure in your house. Press E near him to buy tools, helpers, bone charms and field keys.</span></div><div><b>Your house</b><span>The one by the great fire, with the lantern on its roof. Inside, press E at the door to bar it. Then sleep in the bed to end the night.</span></div><div><b>The bell</b><span>The tape counter (bottom right) counts up. At 03:00 the Keeper rings the bell and the lanterns go out one by one.</span></div><div><b>Greed</b><span>If you stay out after the bell, everything you feed is multiplied by greed. It climbs the longer you stay out, faster in full dark. Taken? It is gone.</span></div><div><b>Streak</b><span>Pick glints up one right after another and each is worth more. Pause too long and it resets.</span></div><div><b>Being taken</b><span>The tall thing takes you outright. You lose what you carry, a fifth of your remnants, a helper, and your unbroken nights.</span></div><div><b>Hearts</b><span>Top left. Field hunters wound you instead of taking you. Lose them all and you are taken. They come back each night.</span></div><div><b>Unbroken nights</b><span>Every night you are not taken makes everything you feed worth 10% more, and it stacks.</span></div><div><b>Helpers</b><span>Straw children, scarecrows and wicker men gather for you. Send them to fields in the Helpers tab. They go inside when the bell rings.</span></div><div><b>Offering basins</b><span>They light by themselves as the fire grows. Each one wakes something new.</span></div><div><b>Cottage chests</b><span>Each cottage has a chest at the back. Open it once a night. It is a gamble.</span></div><div><b>Fields</b><span>Bought with keys in the Fields tab. Each has three rooms (deeper pays more) and its own hunter at night, with its own counter.</span></div><div><b>Tonight's ledger</b><span>Three small tasks each night (top left). Each pays bones and remnants. The map by the window shows where you have walked.</span></div><div><b>Curios</b><span>Trinkets from the chests. Press Tab to see what you have.</span></div></div></div></div>
@@ -293,12 +293,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v29';
+const STORE='hollow-lantern-v30';
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -343,7 +343,7 @@ function bed(){const a=AC,g=a.createGain();g.gain.value=0;g.connect(master);g.ga
 let musG=null,musIn=null,musT=0,musI=4,musPh=[],musMem=null,musK=0;
 const DOR=[0,2,3,5,7,9,10];const mnote=i=>146.83*2**((Math.floor(i/7)*12+DOR[((i%7)+7)%7])/12);
 function pluck(f,t,v,d=1.8){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);const g2=AC.createGain();g2.gain.value=.3;o.connect(g);o2.connect(g2).connect(g);g.connect(musIn);o.start(t);o2.start(t);o.stop(t+d+.1);o2.stop(t+d+.1)}
-function musicTick(){if(!AC||!musG)return;const night=N.phase!=='work';const so=curSong();if(so!==musSo){musSo=so;musPh=[];musMem=null;musI=4}musG.gain.value=vol()*S.set.mus*(night?.45:1)*(1-T.fear*.8)*.9*(so.vol||1);
+function musicTick(){if(!AC||!musG)return;const night=N.phase!=='work';const so=curSong();if(so!==musSo){if(musSo&&musFade>.05){musFade=Math.max(0,musFade-.03);musG.gain.value*=.97;return}musSo=so;musPh=[];musMem=null;musI=4;musT=Math.max(musT,AC.currentTime+.3)}musFade=Math.min(1,musFade+.01);musG.gain.value=vol()*S.set.mus*(night?.45:1)*(1-T.fear*.8)*.9*(so.vol||1)*musFade;
  const beat=.62;while(musT<AC.currentTime+.4){
   if(!musPh.length){if(musMem&&Math.random()<.45){musPh=musMem.slice()}else{musPh=[];let i=musI;for(let k=0;k<8;k++){i+=[-2,-1,-1,0,1,1,2,3][Math.floor(Math.random()*8)];i=Math.max(0,Math.min(11,i));musPh.push(Math.random()<(so.rest||.18)?null:i)}musI=i;musMem=musPh.slice()}musPh.push(null,null);musK++;
    voice(so,snote(so,musK%2?-7:-3),musT,.05,true)}
@@ -357,8 +357,8 @@ const SONGS=[
  {n:'wet dark',root:123.47,sc:[0,2,3,6,7,8,11],beat:.78,ins:'box',rest:.35,vol:.8},
  {n:'bell yard',root:116.54,sc:[0,1,3,6,7,9,10],beat:.6,ins:'bellm',rest:.3,vol:.8},
  {n:'night',root:220,sc:[0,1,3,5,6,8,10],beat:1.05,ins:'box',rest:.5,vol:.9}];
-let musSo=null;
-function curSong(){const z=started?zoneAt(P.x,P.z):0;if(z>0)return SONGS[2+z];if(N.phase==='out'||N.phase==='dark')return SONGS[7];return SONGS[(S.night+Math.floor(N.t/60))%3]}
+let musSo=null,musFade=1;
+function curSong(){if(!started)return SONGS[1];const z=zoneAt(P.x,P.z);if(z>0)return SONGS[2+z];if(N.phase==='out'||N.phase==='dark')return SONGS[7];return SONGS[S.night%3]}
 const snote=(so,i)=>so.root*2**((Math.floor(i/7)*12+so.sc[((i%7)+7)%7])/12);
 function voice(so,f,t,v,bass){if(so.ins==='pluck'){pluck(f,t,v,bass?4:1.8);return}
  const parts=so.ins==='box'?[[bass?1:2,'sine',1],[bass?2:4.01,'sine',.18]]:so.ins==='bellm'?[[1,'sine',1],[2.76,'sine',.35],[5.4,'sine',.12]]:[[1,'sawtooth',.5],[1.005,'sawtooth',.5],[2,'triangle',.3]];
@@ -484,6 +484,7 @@ const W={};
  // the house: x[-4.5,4.5] z[-16,-9], door in the front wall (z=-9) facing the fire
  const H={x0:-4.5,x1:4.5,z0:-16,z1:-9,t:.35,dw:1.1};W.house=H;
  const hp=[],wc=0x2e2924,hh=3.2;
+ hp.push(box(H.x1-H.x0-.2,.5,H.z1-H.z0-.2,0,-.07,(H.z0+H.z1)/2,0x33281c));// floor
  hp.push(box(H.x1-H.x0,hh,H.t,0,hh/2,H.z0,wc));// back
  hp.push(box(H.t,hh,H.z1-H.z0,H.x0,hh/2,(H.z0+H.z1)/2,wc),box(H.t,hh,H.z1-H.z0,H.x1,hh/2,(H.z0+H.z1)/2,wc));
  const fl=(H.x1-H.x0)/2-H.dw;hp.push(box(fl,hh,H.t,H.x0+fl/2,hh/2,H.z1,wc),box(fl,hh,H.t,H.x1-fl/2,hh/2,H.z1,wc),box(H.dw*2,hh-2.3,H.t,0,2.3+(hh-2.3)/2,H.z1,wc));
@@ -553,7 +554,7 @@ const W={};
   const colL=(x0,x1,z0,z1)=>{const a=L(x0,z0),b=L(x1,z1);return addCol(Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]))};
   const rh=1.1+hash(i)*.7,tb=0x1a120c,wc=0x2a2622,dx=-w*.22,dw=.55,a=(dx-dw)+w/2,b=w/2-(dx+dw);
   const parts=[box(w,h,.2,0,h/2,-D/2,wc),box(.2,h,D,-w/2,h/2,0,wc),box(.2,h,D,w/2,h/2,0,wc),box(a,h,.2,-w/2+a/2,h/2,D/2,wc),box(b,h,.2,w/2-b/2,h/2,D/2,wc),box(dw*2,h-2.05,.2,dx,2.05+(h-2.05)/2,D/2,wc),
-   box(w-.3,.04,D-.3,0,.02,0,0x3a2c20),box(w,.1,D,0,h-.05,0,0x18120e),
+   box(w-.3,.5,D-.3,0,-.06,0,0x3a2c20),box(w,.1,D,0,h-.05,0,0x18120e),
    ...gable(w,D,h,rh,0x262220,0x1c1612,.35),
    box(.5,rh+1.2,.5,w*.32,h+rh*.5+.3,-.6,0x3a342e),box(.6,.12,.6,w*.32,h+rh+.9,-.6,0x2a2520),
    box(.12,h,.14,-w/2,h/2,D/2+.02,tb),box(.12,h,.14,w/2,h/2,D/2+.02,tb),box(w,.12,.14,0,h-.06,D/2+.02,tb),box(dw*2+.3,.14,.18,dx,2.09,D/2+.04,tb),box(.14,2.1,.18,dx-dw-.07,1.05,D/2+.04,tb),box(.14,2.1,.18,dx+dw+.07,1.05,D/2+.04,tb),
@@ -788,8 +789,8 @@ function updThing(dt,t){
 const N={t:0,phase:'work',outI:0,outT:0,darkT:0,haul:0,caught:0,greed:1,bestGreed:1,order:[]};
 const workLen=()=>180;
 const outEvery=()=>(1.1+.35*lv('wick'))*(cu('watch')?1.12:1);
-function lightsOut(){setTimeout(()=>broadcast('THE BELL HAS RUNG. REMAIN INDOORS.'),2500);N.phase='out';N.order=posts.map((p,i)=>i).sort((a,b)=>Math.hypot(posts[b].x,posts[b].z)-Math.hypot(posts[a].x,posts[a].z));N.outI=0;N.outT=2;P.oil=oilMax();
- bigBell();msg('THE BELL!','The lanterns are going out. Stay out for greed, or get inside the house and bar the door.',5000);
+function lightsOut(){setTimeout(()=>broadcast('THE BELL HAS RUNG. REMAIN INDOORS.'),900);N.phase='out';N.order=posts.map((p,i)=>i).sort((a,b)=>Math.hypot(posts[b].x,posts[b].z)-Math.hypot(posts[a].x,posts[a].z));N.outI=0;N.outT=2;P.oil=oilMax();
+ bigBell();msg('The Keeper rings the bell.','The lanterns are going out. Stay out for greed, or get inside the house and bar the door.',5000);
  setTimeout(()=>{if(N.phase!=='work'&&!T.on){T.mode='hunt';spawnThing(34)}},6000)}
 function updNight(dt,t){
  if(N.phase==='work'){const pl=workLen()-N.t;N.t+=dt;const nl=workLen()-N.t;if(pl>60&&nl<=60){bell(98,.05)}if(pl>25&&nl<=25){bell(98,.12);setTimeout(()=>bell(98,.1),1500);whisper();msg('The Keeper is reaching for the bell.','',2600)}if(N.t>=workLen())lightsOut();
@@ -923,7 +924,7 @@ let mapOpen=false;
 function capture(){if(TOUCH||!started||shopOpen||menuOpen||N.phase==='tally')return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function releaseMouse(){if(document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&started&&!shopOpen&&!menuOpen&&N.phase!=='tally')openMenu()});
-$('start').onclick=()=>{started=true;$('start').style.display='none';ac();capture();P.x=0;P.z=7;P.yaw=0;P.pitch=-.05;if(S.life<1)setTimeout(()=>tip('glint'),900);else msg('Night '+S.night,'',2200)};
+$('start').onclick=e=>{if(!AC&&!e.target.closest('#go')){ac();return}started=true;$('start').style.display='none';ac();capture();P.x=0;P.z=7;P.yaw=0;P.pitch=-.05;if(S.life<1)setTimeout(()=>tip('glint'),900);else msg('Night '+S.night,'',2200)};
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
@@ -1138,7 +1139,7 @@ const smoke={life:new Float32Array(smokeN),v:new Float32Array(smokeN*3),i:0};
 const smokePts=new THREE.Points(smG,new THREE.PointsMaterial({map:GLOW,color:0x2a2622,size:2.4,transparent:true,opacity:.45,depthWrite:false}));smokePts.frustumCulled=false;scene.add(smokePts);
 const FX={flareT:2,crT:0,bcT:25,subT:8,tape:0,bcN:0};
 const BCAST=['REMAIN INDOORS UNTIL FURTHER NOTICE.','IF YOU CAN SEE IT, KEEP LOOKING AT IT.','DO NOT COUNT THE STRAW CHILDREN.','THERE IS NO ONE IN THE FIELD BEHIND YOU.','IT KNOWS WHICH HOUSE IS YOURS.','THIS IS NOT A TEST. THIS IS NOT A TEST.','THE BELL HAS RUNG. THE BELL HAS RUNG.','LOCK THE DOOR. DO NOT ANSWER IT.','WE ARE NO LONGER RECEIVING THE KEEPER.'];
-function broadcast(txt){const e=$('bcast');e.textContent=txt||BCAST[FX.bcN++%BCAST.length];e.style.display='block';thud(.05,3000,.12);tone(1000,.9,'sine',.025);let k=0;const j=setInterval(()=>{k++;e.style.transform=`translateX(${(Math.random()-.5)*6}px) skewX(${(Math.random()-.5)*4}deg)`;e.style.opacity=Math.random()<.12?.35:1;if(k>44){clearInterval(j);e.style.display='none';e.style.transform=''}},90)}
+function broadcast(txt){static_(.35);const e=$('bcast');e.textContent=txt||BCAST[FX.bcN++%BCAST.length];e.style.display='block';thud(.05,3000,.12);tone(1000,.9,'sine',.025);let k=0;const j=setInterval(()=>{k++;e.style.transform=`translateX(${(Math.random()-.5)*6}px) skewX(${(Math.random()-.5)*4}deg)`;e.style.opacity=Math.random()<.12?.35:1;if(k>44){clearInterval(j);e.style.display='none';e.style.transform=''}},90)}
 function subFlash(){const c=$('scare'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';c.style.opacity=.45;const Wd=c.width,Ht=c.height,a=Math.min(Wd,Ht)*.7,cx=Wd*(.3+Math.random()*.4),cy=Ht*.5;
  x.clearRect(0,0,Wd,Ht);x.fillStyle='#050406';x.beginPath();x.ellipse(cx,cy,a*.45,a*.8,0,0,7);x.fill();x.fillStyle='rgba(255,40,20,.95)';x.beginPath();x.arc(cx-a*.14,cy-a*.22,a*.03,0,7);x.arc(cx+a*.14,cy-a*.22,a*.03,0,7);x.fill();
  x.strokeStyle='rgba(240,232,214,.9)';x.lineWidth=a*.02;x.beginPath();x.arc(cx,cy-a*.2,a*.36,.2*Math.PI,.8*Math.PI);x.stroke();
@@ -1584,8 +1585,8 @@ const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),
 function updHome(t){const n=N.phase==='out'||N.phase==='dark';const k=.85+Math.sin(t*3)*.08+Math.random()*.04;HOME.f.material.opacity=.95*k;HOME.h.material.opacity=(n?.55:.16)*k;HOME.h.scale.setScalar(n?20:8);HOME.f.scale.setScalar(n?3.4:2.2);if(W.wins)for(const w of W.wins)w.material.color.setHex(n?0xffb050:0xc07830)}
 $('mHow').onclick=()=>{$('howP').style.display='flex'};$('howX').onclick=()=>{$('howP').style.display='none'};
 // ================= v27: THE BELL, DREAD THAT GROWS =================
-function bigBell(){const a=ac();if(!a)return;const toll=(v)=>{const t=a.currentTime;for(const [m,g,d] of [[1,1,7],[2,.5,5],[2.4,.35,4],[3,.25,3],[4.2,.18,2.4],[5.4,.12,1.6],[.5,.6,8]]){const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=65.4*m*(1+(Math.random()-.5)*.004);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v*g,t+.004);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(master);o.start(t);o.stop(t+d+.1)}thud(v*.9,220,.6);W.shake=Math.max(W.shake||0,.7);
-  const rf=$('redflash');rf.style.opacity=.55;setTimeout(()=>rf.style.opacity=0,160);const bx=$('bellX');bx.style.opacity=1;bx.style.transform='translate(-50%,-50%) scale(1.25)';setTimeout(()=>{bx.style.opacity=0;bx.style.transform='translate(-50%,-50%) scale(1)'},700)};
+function bigBell(){const a=ac();if(!a)return;const toll=(v)=>{const t=a.currentTime;for(const [m,g,d] of [[1,1,7],[2,.5,5],[2.4,.35,4],[3,.25,3],[4.2,.18,2.4],[5.4,.12,1.6],[.5,.6,8]]){const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=65.4*m*(1+(Math.random()-.5)*.004);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v*g,t+.004);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(master);o.start(t);o.stop(t+d+.1)}thud(v*.9,220,.6);W.shake=Math.max(W.shake||0,.35);
+  static_(.5*v/.34)};
  toll(.34);setTimeout(()=>toll(.3),2300);setTimeout(()=>toll(.38),4600)}
 // dread: grows with the nights and the fire, so it stays creepy after you learn the rules
 const dread=()=>Math.min(1,(S.night-1)/8+fireLv()/22);
@@ -1643,6 +1644,8 @@ const MZ=(()=>{const RM=[[2,50,8],[50,80,5],[80,108,4]],NC=8,C0=-24,CW=6,cells=[
  const wisps=[];for(let q=0;q<14;q++){const c=cells[Math.floor(hash(q*11.3)*N_)];const sp=glowSprite(0x9ad8c0,1.1,.7);const x=(c.p0+c.p1)/2,z=-42-(c.a0+c.a1)/2;sp.position.set(x,groundH(x,z)+1.4,z);scene.add(sp);wisps.push({sp,x,z,ph:hash(q)*6,o:.7})}
  function upd(dt,t){const on=zoneOpen(1);for(const w of wisps){w.sp.visible=on;if(!on)continue;const d=Math.hypot(P.x-w.x,P.z-w.z);const tg=d<5?0:(.45+.25*Math.sin(t*1.3+w.ph));w.o+=(tg-w.o)*Math.min(1,dt*3);w.sp.material.opacity=w.o;w.sp.position.x=w.x+Math.sin(t*.4+w.ph)*1.2;w.sp.position.y=groundH(w.x,w.z)+1.3+Math.sin(t*.9+w.ph)*.3;w.sp.position.z=w.z+Math.cos(t*.33+w.ph)*1.2}}
  return{way,cellOf,cells,adj,upd,walls:k}})();
+// ================= v30: STATIC =================
+function static_(v){const a=ac();if(!a)return;const s=a.createBufferSource();s.buffer=noiseBuf(1.4);const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;const g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(v*.5,t);for(let k=0;k<8;k++)g.gain.setValueAtTime(Math.random()<.4?v*.05:v*.5,t+k*.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);s.connect(hp).connect(g).connect(master);s.start()}
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
