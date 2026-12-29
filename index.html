@@ -1752,7 +1752,7 @@ function updFps(ms){if(!started||document.hidden||ms>1000)return;const f=PL.fps;
 // notes
 let noteBack=false;
 function openNote(){noteBack=menuOpen;noteOpen=true;for(const k in keys)keys[k]=0;releaseMouse();$('noteP').style.display='flex';$('noteS').textContent='';setTimeout(()=>$('noteT').focus(),30)}
-function closeNote(){keepNote();noteOpen=false;$('noteP').style.display='none';if(!noteBack)capture()}
+function closeNote(){keepNote();noteOpen=false;$('noteT').blur();$('noteP').style.display='none';if(!noteBack)capture()}
 function keepNote(){const x=$('noteT').value.replace(/\s+/g,' ').trim();if(!x)return false;plog(x,'n');$('noteT').value='';return true}
 $('noteT').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeNote();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('noteGo').click()}});
 $('noteGo').onclick=()=>{if(keepNote()){$('noteS').textContent='Kept. It goes to Claude when you press Send playtest.';setTimeout(()=>{if(noteOpen&&!$('noteT').value)closeNote()},700)}else $('noteT').focus()};
