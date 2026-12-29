@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollow Lantern v18</title>
+<title>Hollow Lantern</title>
 <meta name="claude:search" content="Hollow Lantern v24: a first-person folk-horror incremental game in low-poly 3D with a dithered retro look. Walk a wide moor at night under a grinning moon, scoop up glinting remnants and feed them to a great fire that grows as you feed it. Buy tools, bone charms and gate keys from a hooded Keeper, hire straw helpers, and when the lanterns go out, push your greed in the dark or get inside the house and bar the door before the tall thing that only moves when you look away reaches you.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -152,6 +152,8 @@ body.title .hud,body.title #vhs{opacity:0!important}
 #tally p{color:var(--dim);margin:0 0 6px;font:italic 17px "IM Fell English",serif}
 #tally ul{list-style:none;padding:0;margin:14px 0;font:700 14px Silkscreen,monospace;line-height:1.9}
 #tally button{margin-top:10px;min-height:50px;padding:0 30px;border:0;background:var(--amber);color:#1a0f04;font:700 15px Silkscreen,monospace}
+#tally button.alt{min-height:40px;padding:0 16px;background:#120f15;color:var(--amber);border:1px solid var(--line);font-size:12px}
+#ver{position:fixed;right:18px;bottom:14px;z-index:26;display:none;font:700 11px Silkscreen,monospace;color:var(--dim)}body.title #ver{display:block}#ver a{color:var(--amber)}
 #touch{display:none}
 .tbtn{position:fixed;z-index:6;min-width:64px;min-height:64px;border-radius:50%;border:1px solid #5a4630;background:#000a;color:var(--amber);font:700 13px Silkscreen,monospace}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:50;background:#000;color:var(--dim)}
@@ -205,7 +207,7 @@ body.title .hud,body.title #vhs{opacity:0!important}
   <div class="go" id="go">CLICK TO BEGIN</div>
   <p class="hint">CLICK ANYWHERE FOR SOUND &nbsp;·&nbsp; W A S D &nbsp;·&nbsp; MOUSE &nbsp;·&nbsp; ESC FOR EVERYTHING ELSE</p>
 </div></div>
-<div id="tip"></div>
+<div id="tip"></div><div id="ver"></div>
 <div class="panel" id="howP" style="z-index:30"><div class="box"><header><h2>How it works</h2><button class="close" id="howX">BACK</button></header><div class="how"><div><b>The great fire</b><span>The fire in the middle of the village. Feed it glints. It pays you remnants and grows. Feed it to 5M and the wicker effigy burns.</span></div><div><b>Glints</b><span>The glowing bits on the ground. Walk into them. Golden ones are worth far more.</span></div><div><b>Satchel</b><span>What you can carry (bottom left). When it is full, go feed the fire. The Keeper sells a deeper one.</span></div><div><b>Remnants</b><span>What the fire pays you (top right). Spend them with the Keeper.</span></div><div><b>Bones</b><span>Rarer. Found on the ground, in relics and in the ledger. They buy bone charms, which you keep.</span></div><div><b>The Keeper</b><span>The robed figure in your house. Press E near him to buy tools, helpers, bone charms and field keys.</span></div><div><b>Your house</b><span>The one by the great fire, with the lantern on its roof. Inside, press E at the door to bar it. Then sleep in the bed to end the night.</span></div><div><b>The bell</b><span>The tape counter (bottom right) counts up. At 03:00 the Keeper rings the bell and the lanterns go out one by one.</span></div><div><b>Greed</b><span>If you stay out after the bell, everything you feed is multiplied by greed. It climbs the longer you stay out, faster in full dark. Taken? It is gone.</span></div><div><b>Streak</b><span>Pick glints up one right after another and each is worth more. Pause too long and it resets.</span></div><div><b>Being taken</b><span>The tall thing takes you outright. You lose what you carry, a fifth of your remnants, a helper, and your unbroken nights.</span></div><div><b>Hearts</b><span>Top left. Field hunters wound you instead of taking you. Lose them all and you are taken. They come back each night.</span></div><div><b>Unbroken nights</b><span>Every night you are not taken makes everything you feed worth 10% more, and it stacks.</span></div><div><b>Helpers</b><span>Straw children, scarecrows and wicker men gather for you. Send them to fields in the Helpers tab. They go inside when the bell rings.</span></div><div><b>Offering basins</b><span>They light by themselves as the fire grows. Each one wakes something new.</span></div><div><b>Cottage chests</b><span>Each cottage has a chest at the back. Open it once a night. It is a gamble: three skulls cost you a heart and bring a curse. An opened chest stands open and dark until the next night.</span></div><div><b>Fields</b><span>Bought with keys in the Fields tab. Each has three rooms (deeper pays more) and its own hunter at night, with its own counter.</span></div><div><b>Tonight's ledger</b><span>Three small tasks each night (top left). Each pays bones and remnants. The map by the window shows where you have walked.</span></div><div><b>Curios</b><span>Trinkets from the chests. Press Tab to see what you have.</span></div></div></div></div>
 <div id="dev"></div>
 
@@ -224,11 +226,12 @@ body.title .hud,body.title #vhs{opacity:0!important}
     <label>Volume<input type="range" id="sVol" min="0" max="1" step="0.05"><span class="v" id="vVol"></span></label>
     <label>Music<input type="range" id="sMus" min="0" max="1" step="0.05"><span class="v" id="vMus"></span></label>
     <label>Invert mouse Y<input type="checkbox" id="sInv" style="justify-self:start;width:22px;height:22px;accent-color:var(--amber)"><span></span></label>
-    <div class="keys" style="justify-content:start;margin:4px 0"><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run</span><b>SPACE</b><span>Jump</span><b>C / CTRL</b><span>Crouch</span><b>Q</b><span>Dash</span><b>E</b><span>Keeper, doors, gates, relics</span><b>F</b><span>Full screen</span><b>ESC</b><span>This menu</span></div>
+    <div class="keys" style="justify-content:start;margin:4px 0"><b>W A S D</b><span>Walk</span><b>SHIFT</b><span>Run</span><b>SPACE</b><span>Jump</span><b>C / CTRL</b><span>Crouch</span><b>Q</b><span>Dash</span><b>E</b><span>Keeper, doors, gates, relics</span><b>F</b><span>Full screen</span><b>N</b><span>Write a note to Claude</span><b>ESC</b><span>This menu</span></div>
     <div class="row"><span style="color:var(--dim);font:700 12px Silkscreen,monospace">DISPLAY</span><button id="mFull">FULL SCREEN</button><button id="mWin">WINDOWED</button></div>
     <div class="row"><button id="mHow" style="border-color:var(--amber);color:var(--amber)">HOW IT WORKS</button><button id="mCur">CURIOS (TAB)</button><button id="mSnd">SOUND ON/OFF</button></div>
     <div class="row"><button id="mNight">RING THE BELL</button><span id="mNightS" style="color:var(--dim);font-size:13px"></span></div>
     <div class="row" style="order:-2"><button id="mSave">SAVE NOW</button><button id="mQuit">SAVE, BACK TO TITLE</button><span id="mSaveS" style="color:var(--dim);font-size:13px">The game also saves itself every few seconds.</span></div>
+    <div class="row" style="order:-2"><button id="mNote" style="border-color:var(--amber);color:var(--amber)">NOTE TO CLAUDE (N)</button><button id="mSend" style="border-color:var(--amber);color:var(--amber)">SEND PLAYTEST</button><span id="mSendS" style="color:var(--dim);font-size:13px">Sends your notes, what happened and your save to GitHub.</span></div>
     <div class="row" style="order:-1"><button id="mExp">COPY SAVE CODE</button><button id="mImp">LOAD A SAVE CODE</button><span id="mCodeS" style="color:var(--dim);font-size:13px">Carry your game to a new version: copy here, load there.</span></div>
     <div class="row" id="codeRow" style="display:none;order:-1"><textarea id="saveCode" spellcheck="false" style="flex:1;min-width:260px;height:54px;background:#120e0a;color:#e8dcc0;border:1px solid #5a4030;font:11px monospace"></textarea><button id="mImpGo">LOAD THIS CODE</button></div>
     <div class="row" style="order:-3"><button class="main" id="resume">RESUME</button></div>
@@ -236,7 +239,15 @@ body.title .hud,body.title #vhs{opacity:0!important}
   </div>
 </div></div>
 
-<div id="tally"><div class="box"><h2 id="tT"></h2><p id="tP"></p><ul id="tL"></ul><button id="tGo">LIGHT THE LANTERNS</button></div></div>
+<div id="tally"><div class="box"><h2 id="tT"></h2><p id="tP"></p><ul id="tL"></ul><button id="tGo">LIGHT THE LANTERNS</button><div style="display:flex;gap:10px;justify-content:center"><button id="tNote" class="alt">NOTE TO CLAUDE</button><button id="tSend" class="alt">SEND PLAYTEST</button></div></div></div>
+<div class="panel" id="noteP" style="z-index:35"><div class="box" style="max-width:640px"><header><h2>Tell Claude</h2><button class="close" id="noteX">CLOSE</button></header><div style="padding:16px 18px;display:grid;gap:12px">
+  <p style="margin:0;color:var(--dim)">The game is paused. Say what you like, hate or want. Windows key + H lets you talk instead of type.</p>
+  <textarea id="noteT" maxlength="4000" style="height:130px;resize:vertical;background:#120e0a;color:#e8dcc0;border:1px solid #5a4030;padding:10px;font:16px/1.4 Inter,system-ui,sans-serif"></textarea>
+  <div class="set" style="padding:0"><div class="row"><button class="main" id="noteGo">KEEP THIS NOTE (ENTER)</button><button id="noteSend">SEND PLAYTEST</button></div></div><div id="noteS" style="color:var(--dim);font-size:13px"></div></div></div></div>
+<div class="panel" id="sentP" style="z-index:36"><div class="box" style="max-width:640px"><header><h2>Send playtest</h2><button class="close" id="sentX">CLOSE</button></header><div class="set" style="padding:16px 18px;display:grid;gap:12px">
+  <p style="margin:0">GitHub opens in a new tab with everything filled in. Press <b>Create</b> there and it is sent.</p>
+  <p style="margin:0;color:var(--dim)">Nothing opened? <a id="sentA" target="_blank" rel="noopener" style="color:var(--amber)">Open it here</a>, or copy the report and paste it to Claude.</p>
+  <div class="row"><button id="sentC">COPY THE REPORT</button><span id="sentS" style="color:var(--dim);font-size:13px"></span></div></div></div></div>
 <div id="err">The lantern would not light here. This build needs WebGL; try another browser.</div>
 
 <script type="module">
@@ -295,12 +306,12 @@ const FIRE=[
  [5e6,'The effigy opens','Something inside it is waiting for you.']
 ];
 const KEEP=["Bring me what the moor took. The fire remembers everyone who feeds it.","The straw ones work well. Do not count them where they can hear.","When the bell rings, the house is the only place it will not follow. Bar the door.","It only walks when you are not looking at it. So look at it.","The barrow kings were buried facing up. Mind them.","Nothing in the wet ever saw a light. Be kind to it.","The bells ring when no one is under them. You will see."];
-const STORE='hollow-lantern-v34';
+const STORE='hollow-lantern-v35',BUILD=35;
 
 // ================= STATE =================
 const fresh=()=>({bank:0,bones:0,life:0,night:1,upg:{},charm:{},helpers:{straw:0,crow:0,wman:0},keys:{},kl:0,set:{sens:1,fov:72,vol:.8,mus:.6,inv:false,mute:false}});
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v33')||localStorage.getItem('hollow-lantern-v32')||localStorage.getItem('hollow-lantern-v31')||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('hollow-lantern-v34')||localStorage.getItem('hollow-lantern-v33')||localStorage.getItem('hollow-lantern-v32')||localStorage.getItem('hollow-lantern-v31')||localStorage.getItem('hollow-lantern-v30')||localStorage.getItem('hollow-lantern-v29')||localStorage.getItem('hollow-lantern-v28')||localStorage.getItem('hollow-lantern-v27')||localStorage.getItem('hollow-lantern-v26')||localStorage.getItem('hollow-lantern-v25')||localStorage.getItem('hollow-lantern-v24')||localStorage.getItem('hollow-lantern-v23')||localStorage.getItem('hollow-lantern-v22')||localStorage.getItem('hollow-lantern-v21')||localStorage.getItem('hollow-lantern-v20')||localStorage.getItem('hollow-lantern-v19')||localStorage.getItem('hollow-lantern-v18')||'null');if(j&&j.upg){S=Object.assign(fresh(),j);S.helpers=Object.assign(fresh().helpers,j.helpers);S.set=Object.assign(fresh().set,j.set);if(!S.set.m2){S.set.sens=1;S.set.m2=1}S.charm=j.charm||{}}}catch(e){}
 const save=()=>{try{S.lastT=Date.now();localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const HR={acc:0,t:0,rate:0};
 const lv=k=>S.upg[k]||0,ch=k=>!!S.charm[k];
@@ -940,16 +951,16 @@ $('mute').onclick=e=>{e.stopPropagation();S.set.mute=!S.set.mute;if(master)maste
 
 // ================= INPUT =================
 const keys={};let locked=false,started=false;
-const paused=()=>shopOpen||menuOpen||N.phase==='tally'||!started||winOpen||reelOpen||mapOpen;
-let mapOpen=false;
-function capture(){if(TOUCH||!started||shopOpen||menuOpen||mapOpen||winOpen||reelOpen||N.phase==='tally')return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+const paused=()=>shopOpen||menuOpen||N.phase==='tally'||!started||winOpen||reelOpen||mapOpen||noteOpen;
+let mapOpen=false,noteOpen=false;
+function capture(){if(TOUCH||!started||shopOpen||menuOpen||noteOpen||mapOpen||winOpen||reelOpen||N.phase==='tally')return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function releaseMouse(){if(document.pointerLockElement)document.exitPointerLock()}
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&started&&!shopOpen&&!menuOpen&&!mapOpen&&!winOpen&&!reelOpen&&N.phase!=='tally')openMenu()});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(locked&&(noteOpen||menuOpen||shopOpen||mapOpen)){locked=false;releaseMouse();return}if(was&&!locked&&started&&!shopOpen&&!menuOpen&&!noteOpen&&!mapOpen&&!winOpen&&!reelOpen&&N.phase!=='tally')openMenu()});
 $('start').onclick=e=>{if(!AC&&!e.target.closest('#go')){ac();return}started=true;$('start').style.display='none';ac();capture();P.x=0;P.z=7;P.yaw=0;P.pitch=-.05;if(S.life<1)setTimeout(()=>tip('glint'),900);else msg('Night '+S.night,'',2200)};
 cv.addEventListener('click',()=>{if(started&&!locked&&!paused())capture()});
 const look=(dx,dy)=>{const k=.0024*S.set.sens;P.yaw-=dx*k;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(S.set.inv?-dy:dy)*k))};
 addEventListener('mousemove',e=>{if(!locked||paused())return;const mx=e.movementX,my=e.movementY;if(Math.abs(mx)>600||Math.abs(my)>600)return;look(mx,my)});
-addEventListener('keydown',e=>{if(mapOpen&&!e.repeat&&(e.code==='KeyE'||e.code==='KeyM'||e.code==='Tab')){e.preventDefault();closeMap();return}keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(DEV.on){toggleDev();return}if(mapOpen){closeMap();return}if($('howP').style.display==='flex'){$('howP').style.display='none';return}if($('curios').style.display==='flex'){$('curios').style.display='none';if(menuOpen)closeMenu();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}if(started){openMenu();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
+addEventListener('keydown',e=>{if(mapOpen&&!e.repeat&&(e.code==='KeyE'||e.code==='KeyM'||e.code==='Tab')){e.preventDefault();closeMap();return}if(noteOpen){if(e.code==='Escape')closeNote();return}if(e.code==='KeyN'&&started&&!e.repeat&&!shopOpen&&!winOpen&&!reelOpen){e.preventDefault();openNote();return}keys[e.code]=1;if(e.code==='Tab'&&started){e.preventDefault();if($('curios').style.display==='flex'){$('curios').style.display='none';closeMenu()}else{openMenu();renderCurios();$('curios').style.display='flex'}return}if(e.code==='Escape'){if(DEV.on){toggleDev();return}if(mapOpen){closeMap();return}if($('howP').style.display==='flex'){$('howP').style.display='none';return}if($('curios').style.display==='flex'){$('curios').style.display='none';if(menuOpen)closeMenu();return}if(menuOpen){closeMenu();return}if(shopOpen){closeShop();return}if(started){openMenu();return}}if(shopOpen&&/^Digit[1-4]$/.test(e.code)){shopTab=['tools','help','charm','keys'][+e.code.slice(5)-1];tone(520,.1,'sine',.03);renderShop();return}if((e.code==='Space'||e.code==='AltLeft'||e.code==='ControlLeft')&&started&&!shopOpen&&!menuOpen)e.preventDefault();if(e.code==='KeyE'&&!menuOpen){if(mapOpen)closeMap();else interact()}if(e.code==='KeyF'&&started)toggleFS();if(e.code==='Escape'){if(shopOpen)closeShop();else if(menuOpen)closeMenu();else if(started&&N.phase!=='tally')openMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const tch={move:null,look:null,mx:0,mz:0,run:false};
@@ -1598,7 +1609,7 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!
  if(k[0]==='t'&&k[1]==='p'){const i=+k[2];if(!i){P.x=0;P.z=-12.5}else{const q=fieldP(i,20,0);P.x=q[0];P.z=q[1]}}
  if(k==='save')save();if(k==='tips'){S.tips={}}
  renderShop&&shopOpen&&renderShop();devHTML()});
-function updV25(dt,t,live){if(mapOpen&&document.pointerLockElement)releaseMouse();updClaims(dt);updChests(dt);if(live&&started)updStam(dt);if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
+function updV25(dt,t,live){if(live)updLog(dt);else if(started&&N.phase!==(was&&was.ph)){plT=0;updLog(0)}if(mapOpen&&document.pointerLockElement)releaseMouse();updClaims(dt);updChests(dt);if(live&&started)updStam(dt);if(live&&started)updVermin(dt,t);MZ.upd(dt,t);updHome(t);if(live&&started)updDread(dt);if(!live&&started)$('tip').style.opacity=0;document.body.classList.toggle('title',!started);if(!started){P.x=-3;P.z=24;P.yaw=-.12+Math.sin(t*.05)*.4;P.pitch=.04;cam.position.set(P.x,groundH(P.x,P.z)+1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}updAtmos(dt,t);if(live){checkTips();updTips(dt)}}
 // ================= v26: HOME BEACON, HOW IT WORKS =================
 const HOME={};{const x=-3.6,z=-8.1;const m=new THREE.Mesh(merge([stick(V(0,0,0),V(0,5.6,0),.09,0x1a120c,5),stick(V(0,5.4,0),V(.7,5.4,0),.06,0x1a120c,4),box(.32,.42,.32,.7,5.05,0,0x2a2018)]),MAT);m.position.set(x,groundH(x,z),z);scene.add(m);addCol(x-.15,x+.15,z-.15,z+.15);
  const y=groundH(x,z)+5.05;HOME.f=glowSprite(0xffc070,2.2,.95);HOME.f.position.set(x+.7,y,z);HOME.f.material.fog=false;scene.add(HOME.f);
@@ -1626,7 +1637,7 @@ function updDread(dt){const d=dread(),night=N.phase==='out'||N.phase==='dark';
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
 $('mExp').onclick=()=>{save();const c=enc(S);$('codeRow').style.display='flex';$('saveCode').value=c;$('saveCode').select();try{navigator.clipboard.writeText(c).then(()=>$('mCodeS').textContent='Copied. Paste it into any version from v28 on.',()=>$('mCodeS').textContent='Select the code below and copy it (Ctrl+C).')}catch(e){$('mCodeS').textContent='Select the code below and copy it (Ctrl+C).'}};
 $('mImp').onclick=()=>{$('codeRow').style.display='flex';$('saveCode').value='';$('saveCode').focus();$('mCodeS').textContent='Paste a save code below, then press Load this code.'};
-$('mImpGo').onclick=()=>{try{const o=dec($('saveCode').value);if(!o||!o.upg||o.life==null)throw 0;localStorage.setItem(STORE,JSON.stringify(o));$('mCodeS').textContent='Loaded. Restarting...';setTimeout(()=>location.reload(),400)}catch(e){$('mCodeS').textContent='That code did not work. Copy the whole thing and try again.'}};
+$('mImpGo').onclick=async()=>{try{const o=$('saveCode').value.trim().startsWith('HL1:')?await unpackSave($('saveCode').value):dec($('saveCode').value);if(!o||!o.upg||o.life==null)throw 0;localStorage.setItem(STORE,JSON.stringify(o));$('mCodeS').textContent='Loaded. Restarting...';setTimeout(()=>location.reload(),400)}catch(e){$('mCodeS').textContent='That code did not work. Copy the whole thing and try again.'}};
 $('saveCode').addEventListener('keydown',e=>e.stopPropagation());
 // ================= v29: THE ROOT FIELD IS A BRIAR MAZE =================
 const MZ=(()=>{const RM=[[2,50,8],[50,80,5],[80,108,4]],NC=8,C0=-24,CW=6,cells=[],rb=[];let base=0;
@@ -1713,11 +1724,65 @@ function chestBite(ct){if(caughtT)return;const lines=[];
 function updChests(dt){const co=S.cOpen||[];for(const ct of W.cots){if(co[ct.idx]===S.night)ct.night=S.night;const op=ct.night===S.night;const tg=op?-1.45:0;ct.la+=(tg-ct.la)*Math.min(1,dt*(op?5:2));ct.lid.rotation.x=ct.la;ct.rg.visible=!op;ct.rg.material.opacity=.55;ct.dark.visible=op&&ct.la<-.3}}
 // v34: free items that a vanished helper had claimed
 let claimT=0;function updClaims(dt){claimT-=dt;if(claimT>0)return;claimT=1.5;for(const it of items)if(it.st===0&&it.res&&it.res!==P&&(!helpers.includes(it.res)||it.res.tgt!==it||it.res.inside))it.res=null}
+// ================= v35: NOTES AND PLAYTESTS THAT REACH CLAUDE =================
+// The game keeps a short diary of the session. SEND PLAYTEST opens a filled-in GitHub issue with the notes, the diary and the save.
+const REPO='https://github.com/martypremo-creator/hollow-lantern',LOGK='hollow-lantern-log';
+const PL={l:[],t:0,errs:{},fps:{n:0,t:0,slow:0,worst:0}};try{const j=JSON.parse(localStorage.getItem(LOGK)||'null');if(j&&Array.isArray(j.l)){PL.l=j.l;PL.t=j.t||0}}catch(e){}
+const plKeep=()=>{try{localStorage.setItem(LOGK,JSON.stringify({l:PL.l,t:PL.t}))}catch(e){}};
+const clockOf=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const whereAmI=()=>{if(!started)return'title';const z=zoneAt(P.x,P.z);return(inHouse()?'house':z<0?'between fields':ZONES[z].n)+', '+({work:'work hours',out:'lanterns going out',dark:'full dark',tally:'tally'}[N.phase]||N.phase)};
+function plog(x,k='e'){PL.l.push({t:Math.round(PL.t),n:S.night,w:whereAmI(),x,k});while(PL.l.length>400){const i=PL.l.findIndex(q=>q.k!=='n');PL.l.splice(Math.max(0,i),1)}plKeep()}
+const plErr=x=>{x=String(x).slice(0,220);PL.errs[x]=(PL.errs[x]||0)+1;if(PL.errs[x]===1)plog('ERROR '+x,'x')};
+addEventListener('error',e=>plErr((e.message||'error')+' at line '+(e.lineno||'?')));addEventListener('unhandledrejection',e=>{const m=String(e.reason&&e.reason.message||e.reason);if(!/pointer ?lock|exited the lock/i.test(m))plErr(m)});
+const NAMES={};for(const a of [UPG,CHARMS,HELP])for(const q of a)NAMES[q.k]=q.n;for(const c of CURIOS)NAMES[c[0]]=c[1];
+const snap=()=>({ph:N.phase,night:S.night,hp:P.hp,fire:fireLv(),bones:S.bones,upg:{...S.upg},help:{...S.helpers},charm:{...S.charm},cur:{...S.cur},keys:{...S.keys},rel:{...S.rel},braz:{...S.braz},ctr:{...S.ctr},ward:{...S.ward},caught:N.caught,won:S.won||0});
+let was=null,plT=0;
+function updLog(dt){if(!started)return;PL.t+=dt;plT-=dt;if(plT>0)return;plT=.5;const a=was,b=snap();was=b;if(!a){plog(`Playing v${BUILD}. ${S.life<1?'New game':'Continued'}: fire ${fmt(S.life)}, ${fmt(S.bank)} remnants, ${S.bones} bones`);return}
+ if(b.caught>a.caught)plog('TAKEN. '+fmt(S.bank)+' remnants left');
+ if(b.hp<a.hp&&b.hp>0)plog(`Lost a heart, ${b.hp} left`);
+ if(b.fire>a.fire)for(let i=a.fire;i<b.fire;i++)plog('Fire reached '+fmt(FIRE[i][0])+': '+FIRE[i][1]);
+ for(const [k,t] of [['upg','Bought'],['help','Helper:'],['charm','Charm:'],['cur','Curio:']])for(const q in b[k]){const x=+a[k][q]||0,y=+b[k][q]||0;if(y>x)plog(`${t} ${NAMES[q]||q}${k==='upg'||k==='help'?' ('+y+')':''}`);else if(y<x&&k==='help')plog('Lost a helper: '+(NAMES[q]||q)+' ('+y+' left)')}
+ for(const i in b.keys)if(!a.keys[i])plog('Opened '+ZONES[i].n);
+ for(const i in b.rel)if((b.rel[i]||0)!==(a.rel[i]||0))plog('Relic in '+ZONES[i].n+' ('+relN(+i)+' of 3)');
+ for(const i in b.braz)if(!a.braz[i])plog('Brazier lit in '+ZONES[i].n);for(const i in b.ctr)if(!a.ctr[i])plog('Bought a counter: '+i);for(const i in b.ward)if((b.ward[i]||0)>(a.ward[i]||0))plog('Ward lamp in '+ZONES[i].n);
+ if(b.ph!==a.ph){if(b.ph==='out')plog(`Bell rang. Fed ${fmt(N.haul)} so far`);if(b.ph==='dark')plog('All lanterns out');if(b.ph==='tally')plog(`Night ${S.night} over. Fed ${fmt(N.haul)}, greed x${N.bestGreed.toFixed(2)}, streak ${P.bestChain||0}, ${fmt(S.bank)} remnants, ${helpers.length} helpers, fire ${fmt(S.life)}`);if(b.ph==='work')plog('Night '+S.night+' begins')}
+ if(b.won&&!a.won)plog('BURNED THE EFFIGY')}
+$('dev').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(b)plog('Dev tool: '+b.textContent)});
+function updFps(ms){if(!started||document.hidden||ms>1000)return;const f=PL.fps;f.n++;f.t+=ms;if(ms>50)f.slow++;f.worst=Math.max(f.worst,ms)}
+// notes
+let noteBack=false;
+function openNote(){noteBack=menuOpen;noteOpen=true;for(const k in keys)keys[k]=0;releaseMouse();$('noteP').style.display='flex';$('noteS').textContent='';setTimeout(()=>$('noteT').focus(),30)}
+function closeNote(){keepNote();noteOpen=false;$('noteP').style.display='none';if(!noteBack)capture()}
+function keepNote(){const x=$('noteT').value.replace(/\s+/g,' ').trim();if(!x)return false;plog(x,'n');$('noteT').value='';return true}
+$('noteT').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeNote();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('noteGo').click()}});
+$('noteGo').onclick=()=>{if(keepNote()){$('noteS').textContent='Kept. It goes to Claude when you press Send playtest.';setTimeout(()=>{if(noteOpen&&!$('noteT').value)closeNote()},700)}else $('noteT').focus()};
+$('noteX').onclick=closeNote;$('mNote').onclick=$('tNote').onclick=openNote;
+// the report
+async function packSave(){try{const z=new Blob([JSON.stringify(S)]).stream().pipeThrough(new CompressionStream('deflate-raw')),u=new Uint8Array(await new Response(z).arrayBuffer());let t='';for(const b of u)t+=String.fromCharCode(b);return'HL1:'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return''}}
+async function unpackSave(c){const u=Uint8Array.from(atob(c.trim().slice(4).replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+const plLine=q=>`- [${clockOf(q.t)}, night ${q.n}, ${q.w}] ${q.x}`;
+async function report(max=1e9){const f=PL.fps,notes=PL.l.filter(q=>q.k==='n'),ev=PL.l.filter(q=>q.k!=='n').map(plLine),code=await packSave();
+ const title=`Playtest v${BUILD}: night ${S.night}, fire ${fmt(S.life)}${notes.length?', '+notes.length+' note'+(notes.length>1?'s':''):''}`;
+ const head=`Version ${BUILD}. Night ${S.night}, fire ${fmt(S.life)}, ${fmt(S.bank)} remnants, ${S.bones} bones, ${helpers.length} helpers. ${clockOf(PL.t)} of play in this report.\n${f.n?`Speed: ${Math.round(1000*f.n/f.t)} frames a second, ${(100*f.slow/f.n).toFixed(1)}% slow frames, worst ${Math.round(f.worst)} ms. Window ${innerWidth}x${innerHeight}.`:''}`;
+ const N_=notes.map(plLine);let cutE=0,cutN=0,withCode=!!code;
+ const make=()=>`${head}\n\n### Notes\n${N_.join('\n')||'(none)'}${cutN?`\n(${cutN} notes did not fit. Paste the copied report below.)`:''}\n\n### What happened\n${cutE?`(${cutE} older lines left out)\n`:''}${ev.join('\n')||'(nothing yet)'}\n\n### Save\n${withCode?'```\n'+code+'\n```':'(did not fit)'}\n`;
+ const size=()=>`${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(make())}`.length;
+ // the player's words always go first: old events are dropped, then the save, and only then notes
+ while(size()>max&&ev.length>12){ev.shift();cutE++}if(size()>max)withCode=false;while(size()>max&&ev.length){ev.shift();cutE++}while(size()>max&&N_.length>1){N_.pop();cutN++}
+ return{title,body:make(),whole:!cutE&&!cutN&&withCode}}
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
+async function sendPlaytest(){keepNote();save();const r=await report(7500),full=r.whole?r:await report(),url=`${REPO}/issues/new?title=${encodeURIComponent(r.title)}&body=${encodeURIComponent(r.body)}`;
+ releaseMouse();$('sentP').style.display='flex';$('sentA').href=url;$('sentS').textContent='';$('sentC').onclick=async()=>{$('sentS').textContent=await copyText(full.title+'\n\n'+full.body)?'Copied. Paste it to Claude.':'Could not copy.'};
+ plog('Playtest sent to GitHub');try{open(url,'_blank','noopener')}catch(e){}return{url,full}}
+$('sentX').onclick=()=>{$('sentP').style.display='none'};$('mSend').onclick=$('tSend').onclick=$('noteSend').onclick=()=>sendPlaytest();
+// a page that was open during an update finds out (only where the game is hosted with its version.json)
+function verUI(n){$('ver').innerHTML='VERSION '+BUILD+(n>BUILD?` &nbsp; <a href="?v=${n}">GET VERSION ${n}</a>`:'')}verUI(0);
+if(/^https?:$/.test(location.protocol))fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():0).then(j=>{if(j&&j.version>BUILD)verUI(+j.version)}).catch(()=>{});
 // ================= LOOP =================
 addEventListener('resize',resize);resize();
 let last=performance.now(),saveT=0,shownBank=S.bank;
 function frame(now){
- const dt=Math.min(.05,(now-last)/1000)*DEV.ts;last=now;const t=now/1000;
+ updFps(now-last);const dt=Math.min(.05,(now-last)/1000)*DEV.ts;last=now;const t=now/1000;
  if(!paused()){updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt)}
  else if(started)cam.rotation.set(P.pitch,P.yaw,0,'YXZ');
  updItems(dt,t);updWorld(dt,t);upd10(dt,t,!paused());
@@ -1731,7 +1796,7 @@ function frame(now){
 }
 initItems();syncWorld();sackUI();syncSet();moveEffigy();offline();
 requestAnimationFrame(frame);
-window.__hl={DEV,ATM,tip,DR,MZ,VERM,tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
+window.__hl={BUILD,PL,plog,report,sendPlaytest,packSave,unpackSave,openNote,closeNote,fmt,fireLv,sackCap,FIRE,ZONES,UPG,safeInside,paused,DEV,ATM,tip,DR,MZ,VERM,tick:(n,dt=1/30)=>{for(let i=0;i<n;i++){const t=performance.now()/1000+i*dt;updPlayer(dt,t);updHelpers(dt,t);updNight(dt,t);updThing(dt,t);refill(dt);updItems(dt,t);updWorld(dt,t);upd10(dt,t,true)}},S:()=>S,P,N,T,W,items,lightsOut,feed,syncWorld,setDoor,start:()=>{started=true;$('start').style.display='none'},spook:k=>doSpook(k),takeHeart:()=>takeHeart(),win:()=>winGame(),openShop,openMenu,HS,WARDS,caught,renderShop,zoneAt,RELICS,claimRelic,hBlocked,hMove,sackUI,helpers,assignHelpers,openMap,endNight,sleepNow};
 }
 </script>
 </body>

@@ -1,0 +1,14 @@
+{
+  "name": "hollow-lantern",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "play": "node tests/serve.mjs 8080",
+    "smoke": "node tests/smoke.mjs",
+    "pace": "node tests/pace.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.178.0"
+  }
+}
